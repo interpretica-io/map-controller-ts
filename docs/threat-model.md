@@ -27,6 +27,9 @@
 | T-12 | EP1 | A sync config M1 with an attribute longer than the M1 (I, D) | CWE-125 | A1 | none | cmdu/sync_m1 (F-11) |
 | T-13 | EP1 | A chirp the controller skips without moving on: the controller hangs (D) | CWE-835 | A1 | none | cmdu/chirp_flags (F-12) |
 | T-14 | EP1 | A 1905 frame shorter than the CMDU header (I, D) | CWE-191 | A1, A2 | none | ieee1905/short_frame (F-13) |
+| T-16 | EP1 | AP HE Capabilities TLVs overwrite radio state or make the controller read past the CMDU (T, D) | CWE-787, CWE-125 | A1, A3 | none | cmdu/he_caps (F-15, F-16) |
+| T-17 | EP1 | A Device Bridging Capability TLV makes ieee1905d read past the frame (D) | CWE-125 | A3 | none | ieee1905/bridge_tuples (F-17) |
+| T-18 | EP1 | First fragments that never complete grow the memory of ieee1905d (D) | CWE-770 | A3 | ageing after 3 s | ieee1905/frag_flood (F-18) |
 | T-15 | EP1 | A valid sync config M1 makes the controller log its configuration with the network keys (I) | CWE-532 | A1, A3 | none | cmdu/sync_m1_stock (F-14) |
 | T-8 | EP1 | Spoofed agent onboarding (S) | CWE-306 | A1 | none in profile 1 and 2 by design | not tested, D-9 |
 

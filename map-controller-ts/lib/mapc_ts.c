@@ -82,6 +82,7 @@ static const char *daemon_re[MAPC_TS_L_NUM] = {
     [MAPC_TS_L_FRAG_MISS] = "(First fragment missing) for mid",
     [MAPC_TS_L_DEFRAG] = "(cmdu_defrag)\\(\\) Enter",
     [MAPC_TS_L_SHORT_DROP] = "(Drop short 1905 frame)",
+    [MAPC_TS_L_FRAG_ENQ] = "(ENQ): type",
 };
 
 static const char *ubusd_re[MAPC_TS_L_NUM] = {
@@ -206,6 +207,107 @@ mapc_ts_ctx_fini(mapc_ts_ctx *ctx)
         tapi_job_factory_destroy(ctx->factory);
         ctx->factory = NULL;
     }
+}
+
+/*
+ * Count the non-zero values of "<key>": <n> from @p from up to @p end.
+ * Returns the number of keys found.
+ */
+static unsigned int
+count_flags(const char *from, const char *end, unsigned int *set)
+{
+    static const char *keys[] = { "\"str_support\":", "\"nstr_support\":",
+                                  "\"emlsr_support\":", "\"emlmr_support\":" };
+    unsigned int found = 0;
+    unsigned int i;
+    const char  *p;
+    unsigned long v;
+
+    for (i = 0; i < TE_ARRAY_LEN(keys); i++)
+    {
+        for (p = strstr(from, keys[i]); p != NULL && (end == NULL || p < end);
+             p = strstr(p + 1, keys[i]))
+        {
+            found++;
+            v = strtoul(p + strlen(keys[i]), NULL, 10);
+            if (v != 0)
+                (*set)++;
+        }
+    }
+    return found;
+}
+
+te_errno
+mapc_ts_rss_kb(mapc_ts_ctx *ctx, const char *name, unsigned int *kb)
+{
+    mapc_ts_proc_owner *procs = NULL;
+    size_t              n = 0;
+    size_t              i;
+    unsigned int        found = 0;
+    bool                no_proc = false;
+    te_errno            rc;
+
+    *kb = 0;
+    rc = rpc_mapc_proc_owners(ctx->iut, &no_proc, &procs, &n);
+    if (rc == 0 && no_proc)
+        rc = TE_RC(TE_TAPI, TE_ENOENT);
+    for (i = 0; rc == 0 && i < n; i++)
+    {
+        if (strcmp(procs[i].name, name) != 0)
+            continue;
+        found++;
+        *kb = procs[i].rss_kb;
+    }
+    free(procs);
+    if (rc == 0 && found == 0)
+        rc = TE_RC(TE_TAPI, TE_ENOENT);
+    if (rc == 0 && found > 1)
+        rc = TE_RC(TE_TAPI, TE_EEXIST);
+    return rc;
+}
+
+te_errno
+mapc_ts_mlo_flags(mapc_ts_ctx *ctx, const char *ruid, unsigned int *set)
+{
+    /* the ubus CLI is the management interface of the controller: the
+     * only way to read its radio state (decision D-16) */
+    const char        *argv[] = { "ubus", "call", "map.controller",
+                                  "dump_mlo_caps" };
+    tapi_container_job job = TAPI_CONTAINER_JOB_INIT;
+    te_string          out = TE_STRING_INIT;
+    te_string          key = TE_STRING_INIT;
+    const char        *r;
+    const char        *next;
+    int                code = -1;
+    te_errno           rc;
+
+    *set = 0;
+    rc = tapi_container_job_exec(ctx->dut, argv, TE_ARRAY_LEN(argv), &job);
+    if (rc == 0)
+        rc = tapi_container_job_run(&job, CMD_TIMEOUT_MS, &out, NULL, &code);
+    (void)tapi_container_job_destroy(&job, 1000);
+    if (rc == 0 && code != 0)
+    {
+        ERROR("ubus call map.controller dump_mlo_caps exited with %d", code);
+        rc = TE_RC(TE_TAPI, TE_EFAIL);
+    }
+    if (rc == 0)
+    {
+        RING("dump_mlo_caps: %s", out.ptr == NULL ? "" : out.ptr);
+        te_string_append(&key, "\"ruid\": \"%s\"", ruid);
+        r = out.ptr == NULL ? NULL : strstr(out.ptr, key.ptr);
+        if (r == NULL)
+            rc = TE_RC(TE_TAPI, TE_ENOENT);
+        else
+        {
+            next = strstr(r + 1, "\"ruid\":");
+            if (count_flags(r, next, set) != 8)
+                rc = TE_RC(TE_TAPI, TE_EPROTO);
+        }
+    }
+    te_string_free(&key);
+    te_string_free(&out);
+    return rc;
 }
 
 /*

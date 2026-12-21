@@ -115,7 +115,7 @@ TARPC_FUNC_STATIC(mapc_l2_send, {},
     out->common.errno_changed = false;
 })
 
-/* Read the Name: and Uid: lines of /proc/<pid>/status. */
+/* Read the Name:, Uid: and VmRSS: lines of /proc/<pid>/status. */
 static bool
 read_status(const char *pid_dir, tarpc_mapc_proc_entry *e)
 {
@@ -141,6 +141,13 @@ read_status(const char *pid_dir, tarpc_mapc_proc_entry *e)
             *end = '\0';
             free(e->name);
             e->name = strdup(s);
+        }
+        else if (strncmp(line, "VmRSS:", 6) == 0)
+        {
+            unsigned int kb;
+
+            if (sscanf(line + 6, "%u", &kb) == 1)
+                e->rss_kb = kb;
         }
         else if (strncmp(line, "Uid:", 4) == 0)
         {

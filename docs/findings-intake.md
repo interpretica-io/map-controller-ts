@@ -24,6 +24,10 @@ defects from known ones. None of them touches the code of F-1..F-7.
 | F-12 | With USE_LIBDPP (CI flag), handle_dpp_chirp_notification() skips a chirp without an enrollee MAC or a valid hash and does not move to the next chirp. One chirp with its flags at 0 makes the controller loop forever | map-controller `cntlr_map.c` | CWE-835 | aob/chirp-loop | cmdu/chirp_flags | FAILED (no new agent) | PASSED |
 | F-13 | i1905_recv_1905() does not check that a frame holds the CMDU header. A first fragment without the flags byte gets a data length of 65535, and cmdu_defrag() copies 65535 bytes from the receive buffer of 1518 bytes | ieee1905 `i1905.c` | CWE-191, CWE-125 | ieee1905 aob/short-frame | ieee1905/short_frame | FAILED (ASan READ) | PASSED |
 | F-14 | With CONTROLLER_SYNC_DYNAMIC_CNTLR_CONFIG (CI flag), build_sync_config_response() prints the controller configuration with %s. readfrom_configfile() reads it into a buffer of its exact size with no NUL, so every valid sync config request of a node makes the controller read past that buffer and write the configuration, with the network keys, to its log | ieee1905 `extensions/map/cntlrsync.c` | CWE-125, CWE-532 | ieee1905 aob/sync-config-log | cmdu/sync_m1 (192), cmdu/sync_m1_stock | FAILED (ASan READ; key in the log) | PASSED |
+| F-15 | handle_ap_caps_report() copies the MCS field of an AP HE Capabilities TLV into caps.he[15] of the radio with the length of the TLV (up to 255). The write runs over the Wi-Fi 6 and Wi-Fi 7 capabilities of the radio, and the controller then reports Wi-Fi 7 modes the agent never announced. ASan does not see a write inside one struct; the suite reads the flags over ubus (D-16) | map-controller `cntlr_map.c` | CWE-787 | map-controller aob/he-caps-len | cmdu/he_caps (one_long) | FAILED (Wi-Fi 7 flags set) | PASSED |
+| F-16 | The same handler adds the offset of each AP HE Capabilities TLV to the offset of the one before it, so a second TLV makes it read past the CMDU | map-controller `cntlr_map.c` | CWE-125 | map-controller aob/he-caps-len | cmdu/he_caps (two_long) | FAILED (ASan READ) | PASSED |
+| F-17 | The topology extension and the data model of ieee1905d take bridge tuple i at byte 1 + i of the Device Bridging Capability TLV, though a tuple holds a count and that many MAC addresses. The count of the second tuple comes from a MAC address byte, and ieee1905d copies up to 1530 bytes from the received frame | ieee1905 `extensions/topology/topology.c`, `i1905_dm.c` | CWE-125 | ieee1905 aob/bridge-tuples | ieee1905/bridge_tuples (ff) | FAILED (ASan READ) | PASSED |
+| F-18 | ieee1905d keeps every fragment that is not the last one for 3 s in a buffer of about 1.5 KiB, with no limit on the queue, and pending_cnt drifts up. 10000 first fragments made ieee1905d grow by 15.9 MiB on the lab | ieee1905 `cmdufrag.c` | CWE-770 | ieee1905 aob/frag-queue-limit | ieee1905/frag_flood (10000) | FAILED (+15944 KiB) | PASSED (+1720 KiB) |
 | F-7 | The IPv4 and IPv6 TLV walks trust the counts of interfaces and addresses | ieee1905 `i1905_dm.c`, `topology.c` | CWE-125 | aob/ip-tlv-bounds | ieee1905/hlr_ip | FAILED (ASan READ in ieee1905d) | PASSED |
 
 The vuln and fixed columns come from the full suite run of 2026-12-21 on
@@ -52,6 +56,8 @@ canary.
   The images suppress this one report (D-15).
 
 ## Variant hunt
+- F-15 and F-16 came from Q-5 and idea I-11, F-17 from idea I-11, F-18
+  from idea I-12.
 - F-14 came from the control of cmdu/sync_m1: the valid M1 ended the
   ASan build in fprintf().
 - F-10, F-11, F-12 and F-13 came from the open ideas I-8, I-14, I-10 and

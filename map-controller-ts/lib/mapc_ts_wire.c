@@ -26,6 +26,7 @@
 #define TLV_AL_MAC          0x01
 #define TLV_MAC             0x02
 #define TLV_DEVICE_INFO     0x03
+#define TLV_BRIDGE_CAPS     0x04
 #define TLV_SEARCHED_ROLE   0x0d
 #define TLV_FREQ_BAND       0x0e
 #define TLV_WSC             0x11
@@ -49,6 +50,7 @@
 #define TLV_BSS_CFG_REPORT  0xb7
 #define TLV_RADIO_ADV_CAP   0xbe
 #define TLV_METRIC_INTERVAL 0xc5
+#define TLV_AP_HE_CAP       0x88
 /* WSC attributes (WSC 2.0.7, table 28). */
 #define WSC_AUTH_FLAGS      0x1004
 #define WSC_ENC_FLAGS       0x1010
@@ -295,6 +297,20 @@ mapc_ts_topo_resp(mapc_ts_frames *fr, const uint8_t dst[6],
     mapc_ts_tlv(&t, TLV_DEVICE_INFO, v.ptr, v.len);
     /* AP Operational BSS: no radio */
     mapc_ts_tlv(&t, TLV_OP_BSS, &zero, 1);
+    if (topo == MAPC_TS_TOPO_BRIDGE || topo == MAPC_TS_TOPO_BRIDGE_FF)
+    {
+        /* two tuples of one MAC each: a reader that takes tuple i at
+         * byte 1 + i reads the count of the second one from the first
+         * byte of the first MAC */
+        te_dbuf_reset(&v);
+        put8(&v, 2);
+        put8(&v, 1);
+        put8(&v, topo == MAPC_TS_TOPO_BRIDGE_FF ? 0xff : 0x02);
+        te_dbuf_append(&v, peer + 1, 5);
+        put8(&v, 1);
+        te_dbuf_append(&v, peer, 6);
+        mapc_ts_tlv(&t, TLV_BRIDGE_CAPS, v.ptr, v.len);
+    }
     if (bssid != NULL && sta != NULL)
     {
         /* Associated Clients: one BSS with one STA, 5 s ago */
@@ -348,6 +364,16 @@ mapc_ts_ap_cap_rpt(mapc_ts_frames *fr, const uint8_t dst[6],
         put_n(&v, 0, 4);
         mapc_ts_tlv(&t, TLV_PROFILE2_AP_CAP, v.ptr, v.len);
         mapc_ts_tlv(&t, TLV_METRIC_INTERVAL, interval, sizeof(interval));
+    }
+    for (i = 0; i < cap->he_tlvs; i++)
+    {
+        /* radio, MCS field of 0x01 bytes, 2 bytes of flags */
+        te_dbuf_reset(&v);
+        te_dbuf_append(&v, ruid, 6);
+        put8(&v, (uint8_t)cap->he_mcs_len);
+        put_n(&v, 0x01, cap->he_mcs_len);
+        put_n(&v, 0x01, 2);
+        mapc_ts_tlv(&t, TLV_AP_HE_CAP, v.ptr, v.len);
     }
     cmdu_end(fr, dst, peer, MAPC_TS_MT_AP_CAP_RPT, mid, false, &t);
     te_dbuf_free(&v);
@@ -472,7 +498,8 @@ mapc_ts_scan_report(mapc_ts_frames *fr, const uint8_t dst[6],
 
 void
 mapc_ts_chirp(mapc_ts_frames *fr, const uint8_t dst[6],
-              const uint8_t peer[6], uint8_t flags, uint16_t mid)
+              const uint8_t peer[6], uint8_t flags, uint8_t hash_len,
+              uint16_t mid)
 {
     static const uint8_t enrollee[6] = { 0x02, 0xaa, 0xbb, 0, 0, 0x99 };
     te_dbuf t = TE_DBUF_INIT(0);
@@ -482,7 +509,7 @@ mapc_ts_chirp(mapc_ts_frames *fr, const uint8_t dst[6],
     if (flags & 0x80)
         te_dbuf_append(&v, enrollee, 6);
     /* hash of 2 bytes */
-    put8(&v, 2);
+    put8(&v, hash_len);
     put8(&v, 0x11);
     put8(&v, 0x22);
     mapc_ts_tlv(&t, TLV_DPP_CHIRP, v.ptr, v.len);

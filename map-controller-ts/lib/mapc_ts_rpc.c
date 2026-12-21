@@ -85,6 +85,7 @@ rpc_mapc_proc_owners(rcf_rpc_server *rpcs, bool *no_proc,
             res[i].euid = e->euid;
             res[i].suid = e->suid;
             res[i].fsuid = e->fsuid;
+            res[i].rss_kb = e->rss_kb;
             te_strlcpy(res[i].name, e->name != NULL ? e->name : "",
                        sizeof(res[i].name));
         }

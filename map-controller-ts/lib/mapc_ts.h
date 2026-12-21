@@ -74,6 +74,7 @@ typedef enum mapc_ts_line {
     MAPC_TS_L_FRAG_MISS,    /**< daemon: the first fragment is missing */
     MAPC_TS_L_DEFRAG,       /**< daemon: cmdu_defrag() started */
     MAPC_TS_L_SHORT_DROP,   /**< daemon: a frame shorter than a CMDU header */
+    MAPC_TS_L_FRAG_ENQ,     /**< daemon: a fragment waits for reassembly */
     MAPC_TS_L_NUM
 } mapc_ts_line;
 
@@ -266,6 +267,9 @@ typedef enum mapc_ts_topo {
                                      Configuration Report */
     MAPC_TS_TOPO_NO_PROFILE,    /**< ...no Multi-AP Profile TLV */
     MAPC_TS_TOPO_NO_BSS_CFG,    /**< ...no BSS Configuration Report */
+    MAPC_TS_TOPO_BRIDGE,        /**< VALID plus a Device Bridging Capability
+                                     of two tuples of one MAC each */
+    MAPC_TS_TOPO_BRIDGE_FF,     /**< ...whose first MAC starts with 0xff */
     MAPC_TS_TOPO_NUM
 } mapc_ts_topo;
 
@@ -283,6 +287,8 @@ typedef struct mapc_ts_apcap {
     unsigned int scan_opclasses;    /**< op classes in Channel Scan
                                          Capability (declared and sent) */
     bool         r2_set;            /**< the TLVs of the R2 policy */
+    unsigned int he_tlvs;           /**< AP HE Capabilities TLVs at the end */
+    unsigned int he_mcs_len;        /**< length of their MCS field */
 } mapc_ts_apcap;
 
 extern void mapc_ts_ap_cap_rpt(mapc_ts_frames *fr, const uint8_t dst[6],
@@ -342,10 +348,13 @@ extern void mapc_ts_scan_report(mapc_ts_frames *fr, const uint8_t dst[6],
                                 const uint8_t radio[6], const char *tsp,
                                 unsigned int bw_len, uint16_t mid);
 
-/** DPP Chirp Notification of @p peer with one chirp of @p flags. */
+/**
+ * DPP Chirp Notification of @p peer with one chirp of @p flags. The hash
+ * holds 2 bytes and declares @p hash_len.
+ */
 extern void mapc_ts_chirp(mapc_ts_frames *fr, const uint8_t dst[6],
                           const uint8_t peer[6], uint8_t flags,
-                          uint16_t mid);
+                          uint8_t hash_len, uint16_t mid);
 
 /**
  * Higher Layer Data of protocol 0xac (dynamic controller config sync)
@@ -433,6 +442,32 @@ extern bool mapc_ts_serves(mapc_ts_ctx *ctx, int timeout_ms);
 extern bool mapc_ts_judge(mapc_ts_ctx *ctx, bool reached, char *verdict,
                           size_t size);
 
+/**
+ * Ask the controller, over its ubus interface (map.controller
+ * dump_mlo_caps), how many of the Wi-Fi 7 mode flags of radio @p ruid
+ * (str, nstr, emlsr and emlmr support of its AP and of its bSTA) are set
+ * (decision D-16).
+ *
+ * @param ruid  The radio, as "xx:xx:xx:xx:xx:xx".
+ * @param set   Number of flags that are not 0.
+ *
+ * @return 0, TE_ENOENT when the answer has no such radio, TE_EPROTO when
+ *         the answer of the radio does not hold the 8 flags, or the error
+ *         of the ubus run.
+ */
+extern te_errno mapc_ts_mlo_flags(mapc_ts_ctx *ctx, const char *ruid,
+                                  unsigned int *set);
+
+/**
+ * Resident memory of the one process named @p name on the IUT agent (the
+ * DUT container shares the process table of the host).
+ *
+ * @return 0, TE_ENOENT when no such process runs, TE_EEXIST when more
+ *         than one runs, or the error of the RPC.
+ */
+extern te_errno mapc_ts_rss_kb(mapc_ts_ctx *ctx, const char *name,
+                               unsigned int *kb);
+
 /* ------------------------------------------------------------------ */
 /* RPCs of agent/rpcs_mapc (mapc_ts_rpc.c)                             */
 /* ------------------------------------------------------------------ */
@@ -448,6 +483,7 @@ typedef struct mapc_ts_proc_owner {
     unsigned int euid;
     unsigned int suid;
     unsigned int fsuid;
+    unsigned int rss_kb;    /**< VmRSS, 0 for a kernel thread */
     char         name[64];
 } mapc_ts_proc_owner;
 

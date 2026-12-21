@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Interpretica Unipessoal Lda
-tests = [ 'hlr_ip', 'lone_last_fragment', 'short_frame' ]
+tests = [ 'hlr_ip', 'lone_last_fragment', 'short_frame', 'bridge_tuples', 'frag_flood' ]
 foreach test : tests
     test_exe = test
     test_c = test + '.c'

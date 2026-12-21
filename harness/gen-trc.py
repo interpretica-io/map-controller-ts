@@ -87,16 +87,30 @@ def expect(group, test, a):
         return [C + 'AddressSanitizer heap-buffer-overflow WRITE in btostr']
     if test == 'scan_report_count' and a['bw_len'] != '2':
         return [C + 'AddressSanitizer SEGV in cntlr_radio_clean_scanlist_el']
+    if test == 'chirp_flags' and a['chirp'] == 'long_hash':
+        return []
     if test == 'chirp_flags' and a['chirp'] != 'mac_hash':
         return ['the DUT stops serving: no node for a new agent']
     if test == 'sync_m1' and a['pub_len'] != '192':
         return [C + 'AddressSanitizer SEGV in BN_bin2bn']
+    if test == 'he_caps' and a['he'] == 'one_long':
+        return ['the controller set Wi-Fi 7 mode flags of a radio from its '
+                'HE capabilities']
+    if test == 'he_caps' and a['he'] == 'two_long':
+        return [C + 'AddressSanitizer heap-buffer-overflow READ in '
+                'handle_ap_caps_report']
     if test == 'sync_m1_stock':
         return ['the controller wrote a network key of its configuration '
                 'to its log']
     if test == 'sync_m1':
         return [C + 'AddressSanitizer heap-buffer-overflow READ in '
                 'build_sync_config_response']
+    if test == 'frag_flood' and a['n'] != '100':
+        return ['ieee1905d holds memory for each pending fragment without '
+                'a limit']
+    if test == 'bridge_tuples' and a['first'] == 'ff':
+        return [D + 'AddressSanitizer heap-buffer-overflow READ in '
+                'topology_update_brtuples_for_node']
     if test == 'short_frame' and a['first'] == 'short':
         return [D + 'AddressSanitizer heap-buffer-overflow READ in '
                 'cmdu_defrag']

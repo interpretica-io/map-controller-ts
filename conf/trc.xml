@@ -247,14 +247,16 @@
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="bw_len">7</arg><notes /></iter>
           </test>
           <test name="chirp_flags" type="script">
-            <objective>Send a DPP Chirp Notification whose chirp has a MAC address and a valid hash, neither, or a MAC address only</objective>
+            <objective>Send a DPP Chirp Notification whose chirp has a MAC address and a valid hash, neither, a MAC address only, or a MAC address and a hash that declares 255 bytes and holds 2</objective>
             <notes />
             <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chirp">mac_hash</arg><notes /></iter>
             <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chirp">none</arg><notes /><results><result value="FAILED"><verdict>the DUT stops serving: no node for a new agent</verdict></result></results></iter>
             <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chirp">mac_only</arg><notes /><results><result value="FAILED"><verdict>the DUT stops serving: no node for a new agent</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chirp">long_hash</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chirp">mac_hash</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chirp">none</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chirp">mac_only</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chirp">long_hash</arg><notes /></iter>
           </test>
           <test name="sync_m1" type="script">
             <objective>Send a sync config M1 whose Public Key attribute declares 192 bytes and holds them, or declares 65535 bytes and holds 8</objective>
@@ -269,6 +271,48 @@
             <notes />
             <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="pub_len">192</arg><notes /><results><result value="FAILED"><verdict>the controller wrote a network key of its configuration to its log</verdict></result></results></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="pub_len">192</arg><notes /></iter>
+          </test>
+          <test name="he_caps" type="script">
+            <objective>Send an AP Capability Report with one AP HE Capabilities TLV of 12 or 255 MCS bytes, or two of 255, and read the Wi-Fi 7 flags of the radio</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="he">one_short</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="he">one_long</arg><notes /><results><result value="FAILED"><verdict>the controller set Wi-Fi 7 mode flags of a radio from its HE capabilities</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="he">two_long</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer heap-buffer-overflow READ in handle_ap_caps_report</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="he">one_short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="he">one_long</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="he">two_long</arg><notes /></iter>
+          </test>
+          <test name="short_tlvs" type="script">
+            <objective>Send a BTM Report, a Tunneled message, an Unassociated STA Link Metrics Response, or a Channel Preference Report with a CAC Completion Report or a Channel Preference TLV, whose TLV is full or short</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">btm</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">btm</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">tunneled</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">tunneled</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">unassoc</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">unassoc</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">cac_done</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">cac_done</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">chan_pref</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">chan_pref</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">btm</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">btm</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">tunneled</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">tunneled</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">unassoc</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">unassoc</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">cac_done</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">cac_done</arg><arg name="shape">short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">chan_pref</arg><arg name="shape">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">chan_pref</arg><arg name="shape">short</arg><notes /></iter>
+          </test>
+          <test name="encap_dpp" type="script">
+            <objective>Send a Proxied Encap DPP with a DPP Authentication Response or a GAS frame of an unknown enrollee</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="frame">auth_resp</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="frame">gas</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="frame">auth_resp</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="frame">gas</arg><notes /></iter>
           </test>
         </iter>
       </test>
@@ -304,6 +348,22 @@
             <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="first">short</arg><notes /><results><result value="FAILED"><verdict>ieee1905d ended: AddressSanitizer heap-buffer-overflow READ in cmdu_defrag</verdict></result></results></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="first">full</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="first">short</arg><notes /></iter>
+          </test>
+          <test name="bridge_tuples" type="script">
+            <objective>Send a Topology Response with a Device Bridging Capability TLV of two tuples whose first MAC address starts with 0x02 or 0xff</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="first">02</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="first">ff</arg><notes /><results><result value="FAILED"><verdict>ieee1905d ended: AddressSanitizer heap-buffer-overflow READ in topology_update_brtuples_for_node</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="first">02</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="first">ff</arg><notes /></iter>
+          </test>
+          <test name="frag_flood" type="script">
+            <objective>Send 100 or 10000 first fragments of new message ids and read the resident memory of ieee1905d</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="n">100</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="n">10000</arg><notes /><results><result value="FAILED"><verdict>ieee1905d holds memory for each pending fragment without a limit</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="n">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="n">10000</arg><notes /></iter>
           </test>
         </iter>
       </test>

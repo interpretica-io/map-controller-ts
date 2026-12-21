@@ -110,3 +110,17 @@ file /etc/map-controller-ts/asan.supp with the one line
 `interceptor_via_fun:ecc_key_print`, and lib/mapc_ts.c passes it in
 ASAN_OPTIONS. cmdu/hld_empty (a printf interceptor report) checks that
 the other printf reports still come.
+
+## D-16 The Wi-Fi 7 flags of a radio come from the ubus CLI (exception to the hard rule)
+Need: see a write inside struct wifi_radio_element that ASan cannot see
+(F-15). Checked: the controller log (it prints no radio capability),
+tapi_rpc (the ubus socket is inside the DUT container, and the agent has
+no libubus), a native RPC with libubus (the agent host would need libubus
+and the socket of the container). The ubus CLI is the management
+interface of the controller, so it is the subject under test. Command:
+`ubus call map.controller dump_mlo_caps`, in the DUT container through
+`tapi_container_job_exec()` with an argv array and no shell. One function
+reads it, mapc_ts_mlo_flags() in lib/mapc_ts.c: it finds the radio by its
+"ruid" and counts the non-zero str, nstr, emlsr and emlmr support flags of
+the AP and of the bSTA. A radio that is missing or an answer without the
+8 flags is a test error, never a pass.

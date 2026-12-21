@@ -3,7 +3,7 @@
     <description>1905 frames to ieee1905d</description>
     <!-- @page mapc-ieee1905 1905 frames to ieee1905d
           @objective Fragments and TLV walks of the 1905 daemon.
-          @par Requirements: REQ-FRAG-1, REQ-IP-1, REQ-FRAME-1, REQ-AV-1
+          @par Requirements: REQ-FRAG-1, REQ-IP-1, REQ-FRAME-1, REQ-BRIDGE-1, REQ-FRAGMEM-1, REQ-AV-1
     -->
     <author mailto="maxim.menshikov@interpretica.io" />
     <session track_conf="silent">
@@ -55,6 +55,38 @@
             <arg name="first">
                 <value>full</value>
                 <value>short</value>
+            </arg>
+        </run>
+        <run name="bridge_tuples">
+            <script name="bridge_tuples">
+                <objective>Send a Topology Response with a Device Bridging Capability TLV of two tuples whose first MAC address starts with 0x02 or 0xff. @par Requirements: REQ-BRIDGE-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="first">
+                <value>02</value>
+                <value>ff</value>
+            </arg>
+        </run>
+        <run name="frag_flood">
+            <script name="frag_flood">
+                <objective>Send 100 or 10000 first fragments of new message ids and read the resident memory of ieee1905d. @par Requirements: REQ-FRAGMEM-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+            </arg>
+            <arg name="n">
+                <value>100</value>
+                <value>10000</value>
             </arg>
         </run>
     </session>

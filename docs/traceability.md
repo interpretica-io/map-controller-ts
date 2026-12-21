@@ -18,6 +18,11 @@
 | REQ-CHIRP-1 | cmdu/chirp_flags |
 | REQ-FRAME-1 | ieee1905/short_frame |
 | REQ-SYNC-2 | cmdu/sync_m1, cmdu/sync_m1_stock |
+| REQ-HECAP-1 | cmdu/he_caps |
+| REQ-BRIDGE-1 | ieee1905/bridge_tuples |
+| REQ-FRAGMEM-1 | ieee1905/frag_flood |
+| REQ-SHORT-1 | cmdu/short_tlvs |
+| REQ-DPP-1 | cmdu/encap_dpp |
 | REQ-AV-1 | every test of wsc, validate, cmdu, ieee1905, deployment/smoke |
 | REQ-DEP-1 | deployment/dut_up, deployment/smoke |
 | REQ-DEP-2 | deployment/install_manifest |
@@ -36,6 +41,11 @@
 | cmdu/hld_empty* | F-9 | map-controller aob/hld-empty-tlv |
 | cmdu/scan_report_count | F-10 | map-controller aob/scan-result-count |
 | cmdu/sync_m1 | F-11 | ieee1905 aob/sync-m1-attr-len |
+| cmdu/he_caps | F-15, F-16 | map-controller aob/he-caps-len |
+| ieee1905/bridge_tuples | F-17 | ieee1905 aob/bridge-tuples |
+| ieee1905/frag_flood | F-18 | ieee1905 aob/frag-queue-limit |
+| cmdu/short_tlvs | I-17, I-19 (not triggered) | none |
+| cmdu/encap_dpp | I-10 (not triggered) | none |
 | cmdu/sync_m1_stock | F-14 | ieee1905 aob/sync-config-log |
 | cmdu/chirp_flags | F-12 | map-controller aob/chirp-loop |
 | ieee1905/short_frame | F-13 | ieee1905 aob/short-frame |

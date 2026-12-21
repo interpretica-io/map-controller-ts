@@ -27,13 +27,15 @@ struct tarpc_mapc_l2_send_out {
     tarpc_int       err;        /* errno of the first failed call, or 0 */
 };
 
-/* mapc_proc_owners(): the UIDs of every process, from /proc. */
+/* mapc_proc_owners(): the UIDs and the resident memory of every
+ * process, from /proc. */
 struct tarpc_mapc_proc_entry {
     tarpc_int       pid;
     tarpc_uint      ruid;
     tarpc_uint      euid;
     tarpc_uint      suid;
     tarpc_uint      fsuid;
+    tarpc_uint      rss_kb;     /* VmRSS, 0 for a kernel thread */
     string          name<>;
 };
 
