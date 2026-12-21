@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<trc_db>
+  <test name="map-controller-ts" type="package">
+    <objective>IOPSYS map-controller and ieee1905: 1905 frames of a LAN neighbour</objective>
+    <notes />
+    <iter result="PASSED">
+      <notes />
+      <test name="prologue" type="script">
+        <objective>Check the agent topology and Docker, make the DUT network</objective>
+        <notes />
+        <iter result="PASSED"><notes /></iter>
+      </test>
+      <test name="epilogue" type="script">
+        <objective>Remove the DUT network</objective>
+        <notes />
+        <iter result="PASSED"><notes /></iter>
+      </test>
+      <test name="host-baseline" type="package">
+        <objective>host-baseline</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="accounts" type="script">
+            <objective>Audit /etc/passwd and /etc/shadow with tapi_fs_accounts_audit()</objective>
+            <notes />
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="account_integrity" type="script">
+            <objective>Cross-check the accounts and the owners of the files under the roots</objective>
+            <notes />
+            <iter result="FAILED"><arg name="roots_param">/etc,/usr/bin,/usr/sbin</arg><notes /><results><result value="FAILED"><verdict>fs.owner: /usr/bin</verdict></result></results></iter>
+          </test>
+          <test name="fs_perm" type="script">
+            <objective>Check the permissions of a tree with tapi_fs_perm_check()</objective>
+            <notes />
+            <iter result="FAILED"><arg name="roots_param">/etc,/usr/bin,/usr/sbin</arg><notes /><results><result value="FAILED"><verdict>fs.owner: /usr/bin; fs.setgid: /usr/sbin; fs.setuid: /usr/bin; fs.setuid: /usr/sbin</verdict></result></results></iter>
+          </test>
+          <test name="proc_owners" type="script">
+            <objective>Read the UIDs of every process with the mapc_proc_owners RPC</objective>
+            <notes />
+            <iter result="PASSED"><arg name="allow">sudo,su,pkexec,unix_chkpwd,polkit-agent-he,fusermount3,newgrp</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="deployment" type="package">
+        <objective>deployment</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="install_manifest" type="script">
+            <objective>Check every manifest entry of the image of the build with tapi_fs, and a control entry that must be missing</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><notes /></iter>
+          </test>
+          <test name="dut_up" type="script">
+            <objective>Start ubusd, ieee1905d and mapcontroller in a fresh container and check that the controller registers</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><notes /></iter>
+          </test>
+          <test name="smoke" type="script">
+            <objective>Onboard a new agent with a Search and a valid M1, then a second agent</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="wsc" type="package">
+        <objective>wsc</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="m1_rf_bands" type="script">
+            <objective>Send an M1 whose RF Bands attribute is 1, 2 or 1000 bytes long</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="attr">rf_bands</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="attr">rf_bands</arg><arg name="len">2</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer stack-buffer-overflow WRITE in wsc_msg_get_attr</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="attr">rf_bands</arg><arg name="len">1000</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer stack-buffer-overflow WRITE in wsc_msg_get_attr</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="attr">rf_bands</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="attr">rf_bands</arg><arg name="len">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="attr">rf_bands</arg><arg name="len">1000</arg><notes /></iter>
+          </test>
+          <test name="m1_auth_flags" type="script">
+            <objective>Send an M1 whose Authentication Type Flags attribute is 2, 3 or 64 bytes long</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="attr">auth</arg><arg name="len">2</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="attr">auth</arg><arg name="len">3</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer stack-buffer-overflow WRITE in wsc_msg_get_attr</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="attr">auth</arg><arg name="len">64</arg><notes /><results><result value="FAILED"><verdict>the controller took a WSC attribute longer than its buffer</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="attr">auth</arg><arg name="len">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="attr">auth</arg><arg name="len">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="attr">auth</arg><arg name="len">64</arg><notes /></iter>
+          </test>
+          <test name="m1_rf_bands_stock" type="script">
+            <objective>Send the RF Bands M1 to the build without sanitizers, as the CI image builds it</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="attr">rf_bands</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="attr">rf_bands</arg><arg name="len">1000</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended with status 139</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="attr">rf_bands</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="attr">rf_bands</arg><arg name="len">1000</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="validate" type="package">
+        <objective>validate</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="topology_response" type="script">
+            <objective>Send a Topology Response with and without the Multi-AP Profile and BSS Configuration Report TLVs from a Profile-3 agent</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">topo_valid</arg><arg name="profile">3</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">topo_no_profile</arg><arg name="profile">3</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer SEGV in map_cmdu_validate_CMDU_TYPE_TOPOLOGY_RESPONSE</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">topo_no_bss_cfg</arg><arg name="profile">3</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer SEGV in map_cmdu_validate_CMDU_TYPE_TOPOLOGY_RESPONSE</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">topo_valid</arg><arg name="profile">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">topo_no_profile</arg><arg name="profile">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">topo_no_bss_cfg</arg><arg name="profile">3</arg><notes /></iter>
+          </test>
+          <test name="m1" type="script">
+            <objective>Send an M1 with and without the Profile-2 TLVs from a Profile-1 and a Profile-3 agent</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">m1_valid</arg><arg name="profile">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">m1_valid</arg><arg name="profile">3</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">m1_r1</arg><arg name="profile">1</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer SEGV in map_cmdu_validate_CMDU_TYPE_AP_AUTOCONFIGURATION_WSC</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">m1_r1</arg><arg name="profile">3</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer SEGV in map_cmdu_validate_CMDU_TYPE_AP_AUTOCONFIGURATION_WSC</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">m1_valid</arg><arg name="profile">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">m1_valid</arg><arg name="profile">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">m1_r1</arg><arg name="profile">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">m1_r1</arg><arg name="profile">3</arg><notes /></iter>
+          </test>
+          <test name="ap_capability_report" type="script">
+            <objective>Send an AP Capability Report with the TLVs of revision 2 from a Profile-2 and a Profile-3 agent</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">apcap_r2</arg><arg name="profile">2</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">apcap_r2</arg><arg name="profile">3</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer SEGV in map_cmdu_validate_CMDU_AP_CAPABILITY_REPORT</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">apcap_r2</arg><arg name="profile">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">apcap_r2</arg><arg name="profile">3</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="cmdu" type="package">
+        <objective>cmdu</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="ack_error_codes" type="script">
+            <objective>Send a 1905 ACK with 2, 128, 129 or 450 Error Code TLVs</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="n">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="n">128</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="n">129</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer stack-buffer-overflow WRITE in cmdu_parse_tlvs</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="n">450</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer stack-buffer-overflow WRITE in cmdu_parse_tlvs</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">128</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">129</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">450</arg><notes /></iter>
+          </test>
+          <test name="ack_error_codes_stock" type="script">
+            <objective>Send the 1905 ACK to the build without sanitizers</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="n">2</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="n">450</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: glibc stack smashing detected</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="n">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="n">450</arg><notes /></iter>
+          </test>
+          <test name="client_cap" type="script">
+            <objective>Send a Client Capability Report TLV of 9, 1 or 0 bytes for a known station</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">9</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">0</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer heap-buffer-overflow READ in handle_client_cap_report</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">9</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">0</arg><notes /></iter>
+          </test>
+          <test name="scan_caps" type="script">
+            <objective>Send an AP Capability Report whose Channel Scan Capability TLV holds 1, 64, 65 or 255 op classes</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="n">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="n">64</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="n">65</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer stack-buffer-overflow WRITE in cntlr_parse_radio_scan_caps</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="n">255</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer stack-buffer-overflow WRITE in cntlr_parse_radio_scan_caps</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">64</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">65</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">255</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="ieee1905" type="package">
+        <objective>ieee1905</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="lone_last_fragment" type="script">
+            <objective>Send a last fragment with fragment id 0, 1 or 5 and no fragment before it</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="fid">0</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="fid">1</arg><notes /><results><result value="FAILED"><verdict>ieee1905d ended: AddressSanitizer heap-use-after-free READ in cmdu_defrag</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="fid">5</arg><notes /><results><result value="FAILED"><verdict>ieee1905d ended: AddressSanitizer heap-use-after-free READ in cmdu_defrag</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="fid">0</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="fid">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="fid">5</arg><notes /></iter>
+          </test>
+          <test name="hlr_ip" type="script">
+            <objective>Send a Higher Layer Response with IPv4 or IPv6 TLVs whose interface count runs past the TLV</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">valid</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">ipv4_255</arg><notes /><results><result value="FAILED"><verdict>ieee1905d ended: AddressSanitizer heap-buffer-overflow READ in topology_update_ipv4addrs_for_node</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="shape">ipv6_255</arg><notes /><results><result value="FAILED"><verdict>ieee1905d ended: AddressSanitizer heap-buffer-overflow READ in topology_update_ipv6addrs_for_node</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">valid</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">ipv4_255</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">ipv6_255</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+    </iter>
+  </test>
+</trc_db>

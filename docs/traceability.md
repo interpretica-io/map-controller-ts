@@ -1,0 +1,29 @@
+# Traceability
+
+## Requirement to tests
+| Requirement | Tests |
+|---|---|
+| REQ-WSC-1 | wsc/m1_rf_bands, wsc/m1_auth_flags, wsc/m1_rf_bands_stock |
+| REQ-VAL-1 | validate/topology_response, validate/m1, validate/ap_capability_report |
+| REQ-VAL-2 | validate/m1 |
+| REQ-PARSE-1 | cmdu/ack_error_codes, cmdu/ack_error_codes_stock |
+| REQ-CCAP-1 | cmdu/client_cap |
+| REQ-SCAN-1 | cmdu/scan_caps |
+| REQ-FRAG-1 | ieee1905/lone_last_fragment |
+| REQ-IP-1 | ieee1905/hlr_ip |
+| REQ-AV-1 | every test of wsc, validate, cmdu, ieee1905, deployment/smoke |
+| REQ-DEP-1 | deployment/dut_up, deployment/smoke |
+| REQ-DEP-2 | deployment/install_manifest |
+| REQ-HOST-1..4 | host-baseline/accounts, account_integrity, fs_perm, proc_owners |
+| REQ-AUTH-1 | none: excluded (D-9) |
+
+## Test to findings
+| Test | Finding | Fix branch |
+|---|---|---|
+| wsc/m1_* | F-1 | ieee1905 and map-controller aob/wsc-attr-size |
+| validate/* | F-2 | ieee1905 aob/validate-missing-tlv |
+| cmdu/ack_error_codes* | F-3 | ieee1905 aob/parse-tlvs-maxnum |
+| cmdu/client_cap | F-4 | map-controller aob/client-cap-len |
+| cmdu/scan_caps | F-5 | map-controller aob/scan-caps-bounds |
+| ieee1905/lone_last_fragment | F-6 | ieee1905 aob/lone-last-fragment |
+| ieee1905/hlr_ip | F-7 | ieee1905 aob/ip-tlv-bounds |

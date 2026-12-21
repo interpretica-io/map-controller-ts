@@ -1,0 +1,22 @@
+# Requirements register
+
+Sources: U = the user's request (test, debug and fix the findings of
+map-controller and ieee1905); S = specification (IEEE 1905.1, EasyMesh R6,
+WSC 2.0.7); E = ETSI EN 303 645; K = finding (findings-intake.md);
+D = derived; A = assumption (open-questions.md).
+
+| ID | Source | Text | Class | Risk | Assessment | Verification |
+|---|---|---|---|---|---|---|
+| REQ-WSC-1 | U, K F-1, S WSC 2.0.7 | The controller refuses an M1 whose RF Bands attribute is not 1 byte or whose Authentication Type Flags attribute is not 2 bytes, and builds no M2 for it. A valid M1 is taken. | security | high | verifiable, atomic | wsc/m1_rf_bands, wsc/m1_auth_flags, wsc/m1_rf_bands_stock |
+| REQ-VAL-1 | U, K F-2, S EasyMesh R6 | The controller refuses a Topology Response, an M1 or an AP Capability Report without a TLV that the profile of its sender requires, and keeps running. | robustness | high | verifiable | validate/topology_response, validate/m1, validate/ap_capability_report |
+| REQ-VAL-2 | D (from REQ-VAL-1), S EasyMesh R6 | The controller takes an M1 of a Profile-1 agent without the Profile-2 TLVs, which that profile does not send. | interop (control) | medium | verifiable | validate/m1 profile 1 |
+| REQ-PARSE-1 | U, K F-3 | A CMDU with more than TLV_MAXNUM (128) TLVs of one type is refused before its TLVs are stored. | security | high | verifiable, limit at 128 and 129 | cmdu/ack_error_codes, cmdu/ack_error_codes_stock |
+| REQ-CCAP-1 | U, K F-4 | The controller refuses a Client Capability Report TLV shorter than its result code, and takes a TLV of 1 byte and more. | robustness | medium | verifiable | cmdu/client_cap |
+| REQ-SCAN-1 | U, K F-5 | The controller stores at most the op classes and channels its radio record holds from the Channel Scan Capabilities TLV, and still walks the whole TLV. | security | high | verifiable, limit at 64 and 65 | cmdu/scan_caps |
+| REQ-FRAG-1 | U, K F-6, S IEEE 1905.1 7.1.1 | ieee1905d drops a last fragment whose first fragment it never received, and keeps running. A single unfragmented CMDU (fid 0) is taken. | security | high | verifiable | ieee1905/lone_last_fragment |
+| REQ-IP-1 | U, K F-7, S IEEE 1905.1 6.4.x | ieee1905d reads no IPv4 or IPv6 entry past the end of its TLV, whatever the counts of the TLV say. | robustness | medium | verifiable | ieee1905/hlr_ip |
+| REQ-AV-1 | E 5.9, D | After each test CMDU, mapcontroller and ieee1905d still run, no sanitizer report appears, and the controller adds a new agent. | reliability | high | verifiable | every test of wsc, validate, cmdu, ieee1905 and deployment/smoke (mapc_ts_judge) |
+| REQ-DEP-1 | D (deployment) | ubusd, ieee1905d and mapcontroller start in the order of the IOPSYS init scripts and the controller subscribes to the map extension. | installability | high | verifiable | deployment/dut_up, deployment/smoke |
+| REQ-DEP-2 | D (deployment) | Every file of the manifest is in the image, a regular file, executable where it must be, not writable by group or others. | installability | medium | verifiable | deployment/install_manifest |
+| REQ-HOST-1..4 | D (suite rule) | Host posture of the IUT agent: accounts, account integrity, file permissions, process owners. | security (posture) | medium | verifiable | host-baseline/* |
+| REQ-AUTH-1 | S EasyMesh R6 | A spoofed agent cannot onboard. | security | high | excluded: profile 1 and 2 have no authentication by design (D-9) | none |

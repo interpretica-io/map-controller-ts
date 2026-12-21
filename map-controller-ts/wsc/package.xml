@@ -1,0 +1,70 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>WSC M1 attributes</description>
+    <!-- @page mapc-wsc WSC M1 attributes
+          @objective The attributes of an M1 that the controller copies into fixed locals.
+          @par Requirements: REQ-WSC-1, REQ-AV-1
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="m1_rf_bands">
+            <script name="m1_attr_len">
+                <objective>Send an M1 whose RF Bands attribute is 1, 2 or 1000 bytes long. @par Requirements: REQ-WSC-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="attr">
+                <value>rf_bands</value>
+            </arg>
+            <arg name="len">
+                <value>1</value>
+                <value>2</value>
+                <value>1000</value>
+            </arg>
+        </run>
+        <run name="m1_auth_flags">
+            <script name="m1_attr_len">
+                <objective>Send an M1 whose Authentication Type Flags attribute is 2, 3 or 64 bytes long. @par Requirements: REQ-WSC-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="attr">
+                <value>auth</value>
+            </arg>
+            <arg name="len">
+                <value>2</value>
+                <value>3</value>
+                <value>64</value>
+            </arg>
+        </run>
+        <run name="m1_rf_bands_stock">
+            <script name="m1_attr_len">
+                <objective>Send the RF Bands M1 to the build without sanitizers, as the CI image builds it. @par Requirements: REQ-WSC-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+            </arg>
+            <arg name="attr">
+                <value>rf_bands</value>
+            </arg>
+            <arg name="len">
+                <value>1</value>
+                <value>1000</value>
+            </arg>
+        </run>
+    </session>
+</package>

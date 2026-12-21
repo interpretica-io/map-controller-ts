@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>1905 frames to ieee1905d</description>
+    <!-- @page mapc-ieee1905 1905 frames to ieee1905d
+          @objective Fragments and TLV walks of the 1905 daemon.
+          @par Requirements: REQ-FRAG-1, REQ-IP-1, REQ-AV-1
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="lone_last_fragment">
+            <script name="lone_last_fragment">
+                <objective>Send a last fragment with fragment id 0, 1 or 5 and no fragment before it. @par Requirements: REQ-FRAG-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="fid">
+                <value>0</value>
+                <value>1</value>
+                <value>5</value>
+            </arg>
+        </run>
+        <run name="hlr_ip">
+            <script name="hlr_ip">
+                <objective>Send a Higher Layer Response with IPv4 or IPv6 TLVs whose interface count runs past the TLV. @par Requirements: REQ-IP-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="shape">
+                <value>valid</value>
+                <value>ipv4_255</value>
+                <value>ipv6_255</value>
+            </arg>
+        </run>
+    </session>
+</package>

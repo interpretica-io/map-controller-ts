@@ -1,0 +1,80 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>CMDUs of an agent</description>
+    <!-- @page mapc-cmdu CMDUs of an agent
+          @objective Counts and lengths in the CMDUs an agent sends after its Search.
+          @par Requirements: REQ-PARSE-1, REQ-CCAP-1, REQ-SCAN-1, REQ-AV-1
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="ack_error_codes">
+            <script name="ack_error_codes">
+                <objective>Send a 1905 ACK with 2, 128, 129 or 450 Error Code TLVs. @par Requirements: REQ-PARSE-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="n">
+                <value>2</value>
+                <value>128</value>
+                <value>129</value>
+                <value>450</value>
+            </arg>
+        </run>
+        <run name="ack_error_codes_stock">
+            <script name="ack_error_codes">
+                <objective>Send the 1905 ACK to the build without sanitizers. @par Requirements: REQ-PARSE-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+            </arg>
+            <arg name="n">
+                <value>2</value>
+                <value>450</value>
+            </arg>
+        </run>
+        <run name="client_cap">
+            <script name="client_cap">
+                <objective>Send a Client Capability Report TLV of 9, 1 or 0 bytes for a known station. @par Requirements: REQ-CCAP-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="len">
+                <value>9</value>
+                <value>1</value>
+                <value>0</value>
+            </arg>
+        </run>
+        <run name="scan_caps">
+            <script name="scan_caps">
+                <objective>Send an AP Capability Report whose Channel Scan Capability TLV holds 1, 64, 65 or 255 op classes. @par Requirements: REQ-SCAN-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="n">
+                <value>1</value>
+                <value>64</value>
+                <value>65</value>
+                <value>255</value>
+            </arg>
+        </run>
+    </session>
+</package>

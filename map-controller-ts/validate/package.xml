@@ -1,0 +1,70 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>TLVs a profile requires</description>
+    <!-- @page mapc-validate TLVs a profile requires
+          @objective CMDUs that pass the TLV policy of an older EasyMesh revision and lack a TLV the profile of their sender requires.
+          @par Requirements: REQ-VAL-1, REQ-VAL-2, REQ-AV-1
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="topology_response">
+            <script name="missing_tlv">
+                <objective>Send a Topology Response with and without the Multi-AP Profile and BSS Configuration Report TLVs from a Profile-3 agent. @par Requirements: REQ-VAL-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="shape">
+                <value>topo_valid</value>
+                <value>topo_no_profile</value>
+                <value>topo_no_bss_cfg</value>
+            </arg>
+            <arg name="profile">
+                <value>3</value>
+            </arg>
+        </run>
+        <run name="m1">
+            <script name="missing_tlv">
+                <objective>Send an M1 with and without the Profile-2 TLVs from a Profile-1 and a Profile-3 agent. @par Requirements: REQ-VAL-1, REQ-VAL-2, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="shape">
+                <value>m1_valid</value>
+                <value>m1_r1</value>
+            </arg>
+            <arg name="profile">
+                <value>1</value>
+                <value>3</value>
+            </arg>
+        </run>
+        <run name="ap_capability_report">
+            <script name="missing_tlv">
+                <objective>Send an AP Capability Report with the TLVs of revision 2 from a Profile-2 and a Profile-3 agent. @par Requirements: REQ-VAL-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="shape">
+                <value>apcap_r2</value>
+            </arg>
+            <arg name="profile">
+                <value>2</value>
+                <value>3</value>
+            </arg>
+        </run>
+    </session>
+</package>

@@ -1,0 +1,50 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>IOPSYS map-controller and ieee1905: 1905 frames of a LAN neighbour</description>
+    <!-- @page map-controller-ts map-controller Test Suite
+          @objective Robustness and security suite for the EasyMesh
+          controller of IOPSYS (map-controller) with ieee1905d in front of
+          it, as an IOPSYS gateway runs them. The DUT runs in a container;
+          the attacker sends 1905 frames from another host position on the
+          same LAN bridge. The upstream builds are the known-bad control,
+          the fixed builds run next to them.
+          @par Test Groups:
+          - @ref mapc-host-baseline - posture of the agent
+          - @ref mapc-deployment - the DUT as the init scripts start it
+          - @ref mapc-wsc - WSC M1 attributes
+          - @ref mapc-validate - TLVs a profile requires
+          - @ref mapc-cmdu - counts and lengths in the CMDUs of an agent
+          - @ref mapc-ieee1905 - fragments and TLV walks of ieee1905d
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Check the agent topology and Docker, make the DUT network. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Remove the DUT network. @md</objective>
+            </script>
+        </epilogue>
+        <run>
+            <package name="host-baseline" />
+        </run>
+        <run>
+            <package name="deployment" />
+        </run>
+        <run>
+            <package name="wsc" />
+        </run>
+        <run>
+            <package name="validate" />
+        </run>
+        <run>
+            <package name="cmdu" />
+        </run>
+        <run>
+            <package name="ieee1905" />
+        </run>
+    </session>
+</package>
