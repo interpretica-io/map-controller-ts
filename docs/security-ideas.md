@@ -9,6 +9,9 @@
 | I-5 | Scan capabilities with 64, 65 and 255 op classes | T-5 | cmdu/scan_caps |
 | I-6 | Last fragment with no first fragment | T-6 | ieee1905/lone_last_fragment |
 | I-7 | IPv4 and IPv6 TLV with counts of 255 | T-7 | ieee1905/hlr_ip |
+| I-16 | Counts of agent reports with no CMDU validator | reading of the handlers | cmdu/report_walks (F-8) |
+| I-17 | CAC Completion Report and Channel Preference walks | reading of handle_channel_pref_report | open: not reproduced by the lab script |
+| I-18 | Length minus a header byte without a check | search for `tlv_length(t) - 1` | cmdu/hld_empty (F-9) |
 | I-8 | Channel scan report counter freed twice | reading of the code | open: read, not reproduced on the lab, no test yet |
 | I-9 | Policy TLV radio id past the radio list | reading of the code | open: read, not reproduced on the lab, no test yet |
 | I-10 | DPP chirp loop and DPP free order | reading of the code | open: read, not reproduced on the lab, no test yet |

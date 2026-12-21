@@ -26,7 +26,7 @@ I1905=$(cd "$1" && pwd); MAPC=$(cd "$2" && pwd); OUT=$3
 I1905_BASE=5e4fbc5
 MAPC_BASE=3b9b1f5
 I1905_FIX=${I1905_FIX-"aob/wsc-attr-size aob/parse-tlvs-maxnum aob/validate-missing-tlv aob/lone-last-fragment aob/ip-tlv-bounds"}
-MAPC_FIX=${MAPC_FIX-"aob/wsc-attr-size aob/client-cap-len aob/scan-caps-bounds"}
+MAPC_FIX=${MAPC_FIX-"aob/wsc-attr-size aob/client-cap-len aob/scan-caps-bounds aob/report-tlv-bounds aob/hld-empty-tlv"}
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 rm -rf "$OUT/up" "$OUT/fixed"

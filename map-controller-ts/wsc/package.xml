@@ -66,5 +66,24 @@
                 <value>1000</value>
             </arg>
         </run>
+        <run name="m1_auth_flags_stock">
+            <script name="m1_attr_len">
+                <objective>Send the Auth Type Flags M1 to the build without sanitizers. 64 bytes is the length that ASan does not report (its memcpy check samples five bytes of a range up to 64 bytes), so the plain build shows the overwrite. @par Requirements: REQ-WSC-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+            </arg>
+            <arg name="attr">
+                <value>auth</value>
+            </arg>
+            <arg name="len">
+                <value>2</value>
+                <value>64</value>
+            </arg>
+        </run>
     </session>
 </package>

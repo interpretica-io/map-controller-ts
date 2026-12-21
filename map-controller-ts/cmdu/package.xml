@@ -3,7 +3,7 @@
     <description>CMDUs of an agent</description>
     <!-- @page mapc-cmdu CMDUs of an agent
           @objective Counts and lengths in the CMDUs an agent sends after its Search.
-          @par Requirements: REQ-PARSE-1, REQ-CCAP-1, REQ-SCAN-1, REQ-AV-1
+          @par Requirements: REQ-PARSE-1, REQ-CCAP-1, REQ-SCAN-1, REQ-WALK-1, REQ-HLD-1, REQ-AV-1
     -->
     <author mailto="maxim.menshikov@interpretica.io" />
     <session track_conf="silent">
@@ -74,6 +74,61 @@
                 <value>64</value>
                 <value>65</value>
                 <value>255</value>
+            </arg>
+        </run>
+        <run name="report_walks">
+            <script name="report_walks">
+                <objective>Send a Beacon Metrics Response, an Operating Channel Report, an Associated STA Link Metrics Response or an Association Status Notification whose TLV holds one entry and declares 1 or 255. @par Requirements: REQ-WALK-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="report">
+                <value>beacon</value>
+                <value>oper_channel</value>
+                <value>sta_link</value>
+                <value>assoc_status</value>
+            </arg>
+            <arg name="count">
+                <value>1</value>
+                <value>255</value>
+            </arg>
+        </run>
+        <run name="hld_empty">
+            <script name="hld_empty">
+                <objective>Send a Higher Layer Data TLV of 3, 1 or 0 bytes. @par Requirements: REQ-HLD-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="len">
+                <value>3</value>
+                <value>1</value>
+                <value>0</value>
+            </arg>
+        </run>
+        <run name="hld_empty_stock">
+            <script name="hld_empty">
+                <objective>Send the empty Higher Layer Data TLV to the build without sanitizers. @par Requirements: REQ-HLD-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+            </arg>
+            <arg name="len">
+                <value>3</value>
+                <value>0</value>
             </arg>
         </run>
     </session>

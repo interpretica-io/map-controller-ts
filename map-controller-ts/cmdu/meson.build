@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Interpretica Unipessoal Lda
-tests = [ 'ack_error_codes', 'client_cap', 'scan_caps' ]
+tests = [ 'ack_error_codes', 'client_cap', 'scan_caps', 'report_walks', 'hld_empty' ]
 foreach test : tests
     test_exe = test
     test_c = test + '.c'

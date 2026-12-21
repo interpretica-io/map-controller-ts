@@ -67,6 +67,7 @@ typedef enum mapc_ts_line {
     MAPC_TS_L_INVALID,      /**< ctrl: map_cmdu_validate_parse refused */
     MAPC_TS_L_M2_FAIL,      /**< ctrl: no M2 for an M1 */
     MAPC_TS_L_CCAP_SHORT,   /**< ctrl: Client Capability Report too short */
+    MAPC_TS_L_HLD_SHORT,    /**< ctrl: Higher Layer Data without protocol */
     MAPC_TS_L_SUBSCRIBED,   /**< daemon: the controller subscribed */
     MAPC_TS_L_HLR,          /**< daemon: a Higher Layer Response handled */
     MAPC_TS_L_FRAG_MISS,    /**< daemon: the first fragment is missing */
@@ -303,6 +304,38 @@ extern void mapc_ts_client_cap_rpt(mapc_ts_frames *fr, const uint8_t dst[6],
                                    const uint8_t bssid[6],
                                    const uint8_t sta[6], unsigned int len,
                                    uint16_t mid);
+
+/**
+ * Higher Layer Data from @p peer whose Higher Layer Data TLV is @p len
+ * bytes long (protocol byte, then data).
+ */
+extern void mapc_ts_hld(mapc_ts_frames *fr, const uint8_t dst[6],
+                        const uint8_t peer[6], unsigned int len,
+                        uint16_t mid);
+
+/** Agent reports whose TLV the controller walks by its counts (F-8). */
+typedef enum mapc_ts_rpt {
+    MAPC_TS_RPT_BEACON = 0,     /**< Beacon Metrics Response, elements */
+    MAPC_TS_RPT_OPER_CHANNEL,   /**< Operating Channel Report, op classes */
+    MAPC_TS_RPT_STA_LINK,       /**< Associated STA Link Metrics, BSSs */
+    MAPC_TS_RPT_ASSOC_STATUS,   /**< Association Status Notification, BSSs */
+    MAPC_TS_RPT_NUM
+} mapc_ts_rpt;
+
+extern int mapc_ts_rpt_parse(const char *name);
+
+/** Name of the handler of the controller for @p rpt (D-10). */
+extern const char *mapc_ts_rpt_handler(mapc_ts_rpt rpt);
+
+/**
+ * Report @p rpt of @p peer whose TLV holds one entry and declares
+ * @p count entries. The station @p sta is the subject of the Beacon
+ * Metrics and STA Link Metrics reports.
+ */
+extern void mapc_ts_report(mapc_ts_frames *fr, const uint8_t dst[6],
+                           const uint8_t peer[6], mapc_ts_rpt rpt,
+                           const uint8_t sta[6], unsigned int count,
+                           uint16_t mid);
 
 /** Higher Layer Response shapes (ieee1905/hlr_ip). */
 typedef enum mapc_ts_hlr {

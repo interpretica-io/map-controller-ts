@@ -26,7 +26,8 @@ def expect(group, test, a):
     if a.get('build') != 'vuln':
         return []
     asan = a.get('san') == 'asan'
-    if test in ('m1_rf_bands', 'm1_auth_flags', 'm1_rf_bands_stock'):
+    if test in ('m1_rf_bands', 'm1_auth_flags', 'm1_rf_bands_stock',
+                'm1_auth_flags_stock'):
         longer = int(a['len']) > (1 if a['attr'] == 'rf_bands' else 2)
         if not longer:
             return []
@@ -35,9 +36,11 @@ def expect(group, test, a):
             # caller: the controller faults before the canary check
             return ['mapcontroller ended with status 139']
         if a['attr'] == 'auth' and a['len'] == '64':
-            # observed on the lab and by the script: ASan reports the
-            # 3-byte write and not the 64-byte one, and the controller
-            # goes on to the M2; the test sees the missing refusal
+            # the memcpy interceptor of ASan checks a range of 33 to 64
+            # bytes at five points only (QuickCheckForUnpoisonedRegion),
+            # and at 64 bytes all five fall outside the redzones of this
+            # frame: no report, the controller goes on to the M2, and the
+            # test sees the missing refusal (63 and 65 bytes are reported)
             return ['the controller took a WSC attribute longer than its '
                     'buffer']
         return [C + 'AddressSanitizer stack-buffer-overflow WRITE in '
@@ -70,6 +73,18 @@ def expect(group, test, a):
     if test == 'scan_caps' and int(a['n']) > 64:
         return [C + 'AddressSanitizer stack-buffer-overflow WRITE in '
                 'cntlr_parse_radio_scan_caps']
+    if test == 'report_walks' and a['count'] != '1':
+        func = {
+            'beacon': 'handle_beacon_metrics_response',
+            'oper_channel': 'handle_oper_channel_report',
+            'sta_link': 'mactable_lookup',
+            'assoc_status': 'mactable_lookup',
+        }[a['report']]
+        return [C + 'AddressSanitizer heap-buffer-overflow READ in ' + func]
+    if test in ('hld_empty', 'hld_empty_stock') and a['len'] == '0':
+        if a['san'] != 'asan':
+            return ['mapcontroller ended with status 139']
+        return [C + 'AddressSanitizer heap-buffer-overflow WRITE in btostr']
     if test == 'lone_last_fragment' and a['fid'] != '0':
         return [D + 'AddressSanitizer heap-use-after-free READ in '
                 'cmdu_defrag']

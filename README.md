@@ -8,7 +8,7 @@ of it, as an IOPSYS gateway runs them: ubusd, ieee1905d with its map and
 topology extensions on the LAN interface, then mapcontroller over ubus.
 The attacker is a LAN neighbour that sends raw 1905 frames.
 
-The suite reproduces seven defects (docs/findings-intake.md) on the
+The suite reproduces nine defects (docs/findings-intake.md) on the
 upstream `devel` branches and checks their fixes on the branches `aob/*`
 of [interpretica-io/ieee1905](https://github.com/interpretica-io/ieee1905)
 and [interpretica-io/map-controller](https://github.com/interpretica-io/map-controller).
@@ -21,7 +21,7 @@ and [interpretica-io/map-controller](https://github.com/interpretica-io/map-cont
 | deployment | the image of each build, the DUT coming up as the init scripts start it, onboarding of a new agent |
 | wsc | WSC M1 attributes longer than the buffer of the controller (F-1) |
 | validate | CMDUs without a TLV that the profile of their sender requires (F-2) |
-| cmdu | more than 128 TLVs of one type (F-3), a short Client Capability Report (F-4), scan capabilities past the radio record (F-5) |
+| cmdu | more than 128 TLVs of one type (F-3), a short Client Capability Report (F-4), scan capabilities past the radio record (F-5), agent reports with counts past their TLV (F-8), an empty Higher Layer Data TLV (F-9) |
 | ieee1905 | a last fragment with no first fragment (F-6), IPv4 and IPv6 TLVs with counts past the TLV (F-7) |
 
 Each test checks that the DUT reached the code under test (a trace line of

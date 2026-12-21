@@ -385,6 +385,132 @@ mapc_ts_client_cap_rpt(mapc_ts_frames *fr, const uint8_t dst[6],
     te_dbuf_free(&v);
 }
 
+#define MT_HLD               0x8018
+#define TLV_HLD              0xa0
+
+void
+mapc_ts_hld(mapc_ts_frames *fr, const uint8_t dst[6], const uint8_t peer[6],
+            unsigned int len, uint16_t mid)
+{
+    te_dbuf t = TE_DBUF_INIT(0);
+    te_dbuf v = TE_DBUF_INIT(0);
+
+    /* protocol 1, then data bytes 0x41 */
+    if (len > 0)
+    {
+        put8(&v, 0x01);
+        put_n(&v, 0x41, len - 1);
+    }
+    mapc_ts_tlv(&t, TLV_HLD, v.ptr, v.len);
+    cmdu_end(fr, dst, peer, MT_HLD, mid, false, &t);
+    te_dbuf_free(&v);
+}
+
+#define MT_OPER_CHANNEL_RPT  0x8008
+#define MT_STA_LINK_RESP     0x800e
+#define MT_BEACON_RESP       0x8012
+#define MT_ASSOC_STATUS      0x8025
+#define TLV_OPER_CHANNEL     0x8f
+#define TLV_STA_LINK         0x96
+#define TLV_BEACON_RESP      0x9a
+#define TLV_ASSOC_STATUS     0xbf
+
+static const struct {
+    const char *name;
+    const char *handler;
+} rpt_names[MAPC_TS_RPT_NUM] = {
+    [MAPC_TS_RPT_BEACON] = { "beacon", "handle_beacon_metrics_response" },
+    [MAPC_TS_RPT_OPER_CHANNEL] = { "oper_channel",
+                                   "handle_oper_channel_report" },
+    [MAPC_TS_RPT_STA_LINK] = { "sta_link",
+                               "handle_sta_link_metrics_response" },
+    [MAPC_TS_RPT_ASSOC_STATUS] = { "assoc_status",
+                                   "handle_assoc_status_notification" },
+};
+
+int
+mapc_ts_rpt_parse(const char *name)
+{
+    int i;
+
+    for (i = 0; i < MAPC_TS_RPT_NUM; i++)
+    {
+        if (strcmp(rpt_names[i].name, name) == 0)
+            return i;
+    }
+    return -1;
+}
+
+const char *
+mapc_ts_rpt_handler(mapc_ts_rpt rpt)
+{
+    return rpt_names[rpt].handler;
+}
+
+void
+mapc_ts_report(mapc_ts_frames *fr, const uint8_t dst[6],
+               const uint8_t peer[6], mapc_ts_rpt rpt, const uint8_t sta[6],
+               unsigned int count, uint16_t mid)
+{
+    /* a BSSID and a radio of the peer that the controller does not know */
+    const uint8_t other[6] = { 0x02, 0xaa, 0xbb, 0x00, 0x00, 0x77 };
+    const uint8_t radio[6] = { peer[0], peer[1], peer[2], peer[3], 0x01,
+                               peer[5] };
+    te_dbuf  t = TE_DBUF_INIT(0);
+    te_dbuf  v = TE_DBUF_INIT(0);
+    uint16_t mt = 0;
+
+    switch (rpt)
+    {
+        case MAPC_TS_RPT_BEACON:
+            /* sta, reserved, count, one element of 2 bytes (not a
+             * measurement report, so the handler only skips it) */
+            te_dbuf_append(&v, sta, 6);
+            put8(&v, 0);
+            put8(&v, count);
+            put8(&v, 0x2a);
+            put8(&v, 0);
+            mapc_ts_tlv(&t, TLV_BEACON_RESP, v.ptr, v.len);
+            mt = MT_BEACON_RESP;
+            break;
+
+        case MAPC_TS_RPT_OPER_CHANNEL:
+            /* radio, count, op class 81 channel 6, txpower 20 */
+            te_dbuf_append(&v, radio, 6);
+            put8(&v, count);
+            put8(&v, 81);
+            put8(&v, 6);
+            put8(&v, 20);
+            mapc_ts_tlv(&t, TLV_OPER_CHANNEL, v.ptr, v.len);
+            mt = MT_OPER_CHANNEL_RPT;
+            break;
+
+        case MAPC_TS_RPT_STA_LINK:
+            /* sta, count, one BSS entry of 19 bytes */
+            te_dbuf_append(&v, sta, 6);
+            put8(&v, count);
+            te_dbuf_append(&v, other, 6);
+            put_n(&v, 0, 13);
+            mapc_ts_tlv(&t, TLV_STA_LINK, v.ptr, v.len);
+            mt = MT_STA_LINK_RESP;
+            break;
+
+        case MAPC_TS_RPT_ASSOC_STATUS:
+            /* count, one BSS entry: bssid, allowed */
+            put8(&v, count);
+            te_dbuf_append(&v, other, 6);
+            put8(&v, 1);
+            mapc_ts_tlv(&t, TLV_ASSOC_STATUS, v.ptr, v.len);
+            mt = MT_ASSOC_STATUS;
+            break;
+
+        default:
+            break;
+    }
+    cmdu_end(fr, dst, peer, mt, mid, false, &t);
+    te_dbuf_free(&v);
+}
+
 static const char *hlr_names[MAPC_TS_HLR_NUM] = {
     [MAPC_TS_HLR_VALID] = "valid",
     [MAPC_TS_HLR_IPV4_255] = "ipv4_255",

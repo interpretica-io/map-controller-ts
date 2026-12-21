@@ -65,6 +65,7 @@ static const char *ctrl_re[MAPC_TS_L_NUM] = {
     [MAPC_TS_L_M2_FAIL] = "(Error building m2|Error getting [a-z]+ from "
                           "wsc msg)",
     [MAPC_TS_L_CCAP_SHORT] = "(client capability report too short)",
+    [MAPC_TS_L_HLD_SHORT] = "(higher layer data TLV without protocol)",
 };
 
 static const char *daemon_re[MAPC_TS_L_NUM] = {
@@ -539,7 +540,8 @@ mapc_ts_outcome_top_frame(const mapc_ts_outcome *out, char *buf, size_t size)
      * function of the code under test */
     static const char *skip[] = { "mem", "str", "__", "malloc", "free",
                                   "calloc", "realloc", "buf_get_",
-                                  "buf_put_", "tlv_length", NULL };
+                                  "buf_put_", "tlv_length", "hwaddr_",
+                                  NULL };
     const char *p = out->frames.ptr;
 
     snprintf(buf, size, "an unknown function");

@@ -106,6 +106,14 @@
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="attr">rf_bands</arg><arg name="len">1</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="attr">rf_bands</arg><arg name="len">1000</arg><notes /></iter>
           </test>
+          <test name="m1_auth_flags_stock" type="script">
+            <objective>Send the Auth Type Flags M1 to the build without sanitizers. 64 bytes is the length that ASan does not report (its memcpy check samples five bytes of a range up to 64 bytes), so the plain build shows the overwrite</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="attr">auth</arg><arg name="len">2</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="attr">auth</arg><arg name="len">64</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended with status 139</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="attr">auth</arg><arg name="len">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="attr">auth</arg><arg name="len">64</arg><notes /></iter>
+          </test>
         </iter>
       </test>
       <test name="validate" type="package">
@@ -191,6 +199,44 @@
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">64</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">65</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="n">255</arg><notes /></iter>
+          </test>
+          <test name="report_walks" type="script">
+            <objective>Send a Beacon Metrics Response, an Operating Channel Report, an Associated STA Link Metrics Response or an Association Status Notification whose TLV holds one entry and declares 1 or 255</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">beacon</arg><arg name="count">1</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">beacon</arg><arg name="count">255</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer heap-buffer-overflow READ in handle_beacon_metrics_response</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">oper_channel</arg><arg name="count">1</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">oper_channel</arg><arg name="count">255</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer heap-buffer-overflow READ in handle_oper_channel_report</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">sta_link</arg><arg name="count">1</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">sta_link</arg><arg name="count">255</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer heap-buffer-overflow READ in mactable_lookup</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">assoc_status</arg><arg name="count">1</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="report">assoc_status</arg><arg name="count">255</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer heap-buffer-overflow READ in mactable_lookup</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">beacon</arg><arg name="count">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">beacon</arg><arg name="count">255</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">oper_channel</arg><arg name="count">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">oper_channel</arg><arg name="count">255</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">sta_link</arg><arg name="count">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">sta_link</arg><arg name="count">255</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">assoc_status</arg><arg name="count">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="report">assoc_status</arg><arg name="count">255</arg><notes /></iter>
+          </test>
+          <test name="hld_empty" type="script">
+            <objective>Send a Higher Layer Data TLV of 3, 1 or 0 bytes</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">0</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer heap-buffer-overflow WRITE in btostr</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">0</arg><notes /></iter>
+          </test>
+          <test name="hld_empty_stock" type="script">
+            <objective>Send the empty Higher Layer Data TLV to the build without sanitizers</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="len">3</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="len">0</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended with status 139</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="len">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="len">0</arg><notes /></iter>
           </test>
         </iter>
       </test>

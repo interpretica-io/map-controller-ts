@@ -75,8 +75,13 @@ build_image() {    # <i1905-tree> <mapc-tree> <asan|plain> <tag>
     echo "built $IMAGE:$tag"
 }
 
-build_image "$I1905"  "$MAPC"  plain vuln-plain
-build_image "$I1905"  "$MAPC"  asan  vuln-asan
-build_image "$I1905F" "$MAPCF" plain fixed-plain
-build_image "$I1905F" "$MAPCF" asan  fixed-asan
+# MAPC_TS_ONLY=vuln or fixed rebuilds the images of one build only
+if [ "${MAPC_TS_ONLY:-vuln}" = vuln ] || [ -z "${MAPC_TS_ONLY}" ]; then
+    build_image "$I1905"  "$MAPC"  plain vuln-plain
+    build_image "$I1905"  "$MAPC"  asan  vuln-asan
+fi
+if [ "${MAPC_TS_ONLY:-fixed}" = fixed ]; then
+    build_image "$I1905F" "$MAPCF" plain fixed-plain
+    build_image "$I1905F" "$MAPCF" asan  fixed-asan
+fi
 docker images "$IMAGE"

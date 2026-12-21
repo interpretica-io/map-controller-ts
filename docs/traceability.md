@@ -11,6 +11,8 @@
 | REQ-SCAN-1 | cmdu/scan_caps |
 | REQ-FRAG-1 | ieee1905/lone_last_fragment |
 | REQ-IP-1 | ieee1905/hlr_ip |
+| REQ-WALK-1 | cmdu/report_walks |
+| REQ-HLD-1 | cmdu/hld_empty, cmdu/hld_empty_stock |
 | REQ-AV-1 | every test of wsc, validate, cmdu, ieee1905, deployment/smoke |
 | REQ-DEP-1 | deployment/dut_up, deployment/smoke |
 | REQ-DEP-2 | deployment/install_manifest |
@@ -25,5 +27,7 @@
 | cmdu/ack_error_codes* | F-3 | ieee1905 aob/parse-tlvs-maxnum |
 | cmdu/client_cap | F-4 | map-controller aob/client-cap-len |
 | cmdu/scan_caps | F-5 | map-controller aob/scan-caps-bounds |
+| cmdu/report_walks | F-8 | map-controller aob/report-tlv-bounds |
+| cmdu/hld_empty* | F-9 | map-controller aob/hld-empty-tlv |
 | ieee1905/lone_last_fragment | F-6 | ieee1905 aob/lone-last-fragment |
 | ieee1905/hlr_ip | F-7 | ieee1905 aob/ip-tlv-bounds |
