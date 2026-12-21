@@ -68,9 +68,12 @@ typedef enum mapc_ts_line {
     MAPC_TS_L_M2_FAIL,      /**< ctrl: no M2 for an M1 */
     MAPC_TS_L_CCAP_SHORT,   /**< ctrl: Client Capability Report too short */
     MAPC_TS_L_HLD_SHORT,    /**< ctrl: Higher Layer Data without protocol */
+    MAPC_TS_L_KEY_LOG,      /**< ctrl: a network key of its UCI file */
     MAPC_TS_L_SUBSCRIBED,   /**< daemon: the controller subscribed */
     MAPC_TS_L_HLR,          /**< daemon: a Higher Layer Response handled */
     MAPC_TS_L_FRAG_MISS,    /**< daemon: the first fragment is missing */
+    MAPC_TS_L_DEFRAG,       /**< daemon: cmdu_defrag() started */
+    MAPC_TS_L_SHORT_DROP,   /**< daemon: a frame shorter than a CMDU header */
     MAPC_TS_L_NUM
 } mapc_ts_line;
 
@@ -312,6 +315,46 @@ extern void mapc_ts_client_cap_rpt(mapc_ts_frames *fr, const uint8_t dst[6],
 extern void mapc_ts_hld(mapc_ts_frames *fr, const uint8_t dst[6],
                         const uint8_t peer[6], unsigned int len,
                         uint16_t mid);
+
+/**
+ * One frame that holds the CMDU header of @p mtype, @p mid and fragment
+ * 0 up to the fragment id: the flags byte is missing.
+ */
+extern void mapc_ts_short_head(mapc_ts_frames *fr, const uint8_t dst[6],
+                               const uint8_t src[6], uint16_t mtype,
+                               uint16_t mid);
+
+/**
+ * Operating Channel Report of @p peer for its radio @p radio, with one
+ * op class: the controller adds the radio when it does not know it.
+ */
+extern void mapc_ts_oper_channel(mapc_ts_frames *fr, const uint8_t dst[6],
+                                 const uint8_t peer[6],
+                                 const uint8_t radio[6], uint16_t mid);
+
+/**
+ * Channel Scan Report of @p peer with the timestamp @p tsp and one
+ * successful scan result of @p radio, whose one neighbour has a
+ * bandwidth string of @p bw_len bytes ("20" padded with '0').
+ */
+extern void mapc_ts_scan_report(mapc_ts_frames *fr, const uint8_t dst[6],
+                                const uint8_t peer[6],
+                                const uint8_t radio[6], const char *tsp,
+                                unsigned int bw_len, uint16_t mid);
+
+/** DPP Chirp Notification of @p peer with one chirp of @p flags. */
+extern void mapc_ts_chirp(mapc_ts_frames *fr, const uint8_t dst[6],
+                          const uint8_t peer[6], uint8_t flags,
+                          uint16_t mid);
+
+/**
+ * Higher Layer Data of protocol 0xac (dynamic controller config sync)
+ * from @p peer, whose M1 has a Public Key attribute that declares
+ * @p pub_len bytes and holds @p pub_held bytes.
+ */
+extern void mapc_ts_sync_m1(mapc_ts_frames *fr, const uint8_t dst[6],
+                            const uint8_t peer[6], unsigned int pub_len,
+                            unsigned int pub_held, uint16_t mid);
 
 /** Agent reports whose TLV the controller walks by its counts (F-8). */
 typedef enum mapc_ts_rpt {

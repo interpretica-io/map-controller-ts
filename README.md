@@ -8,7 +8,7 @@ of it, as an IOPSYS gateway runs them: ubusd, ieee1905d with its map and
 topology extensions on the LAN interface, then mapcontroller over ubus.
 The attacker is a LAN neighbour that sends raw 1905 frames.
 
-The suite reproduces nine defects (docs/findings-intake.md) on the
+The suite reproduces fourteen defects (docs/findings-intake.md) on the
 upstream `devel` branches and checks their fixes on the branches `aob/*`
 of [interpretica-io/ieee1905](https://github.com/interpretica-io/ieee1905)
 and [interpretica-io/map-controller](https://github.com/interpretica-io/map-controller).
@@ -21,8 +21,8 @@ and [interpretica-io/map-controller](https://github.com/interpretica-io/map-cont
 | deployment | the image of each build, the DUT coming up as the init scripts start it, onboarding of a new agent |
 | wsc | WSC M1 attributes longer than the buffer of the controller (F-1) |
 | validate | CMDUs without a TLV that the profile of their sender requires (F-2) |
-| cmdu | more than 128 TLVs of one type (F-3), a short Client Capability Report (F-4), scan capabilities past the radio record (F-5), agent reports with counts past their TLV (F-8), an empty Higher Layer Data TLV (F-9) |
-| ieee1905 | a last fragment with no first fragment (F-6), IPv4 and IPv6 TLVs with counts past the TLV (F-7) |
+| cmdu | more than 128 TLVs of one type (F-3), a short Client Capability Report (F-4), scan capabilities past the radio record (F-5), agent reports with counts past their TLV (F-8), an empty Higher Layer Data TLV (F-9), a scan result count past the list (F-10), a sync config M1 attribute past the M1 (F-11), a DPP chirp loop (F-12), network keys in the log of a sync config answer (F-14) |
+| ieee1905 | a last fragment with no first fragment (F-6), IPv4 and IPv6 TLVs with counts past the TLV (F-7), a frame shorter than the CMDU header (F-13) |
 
 Each test checks that the DUT reached the code under test (a trace line of
 the handler, or `trace.target-not-reached`), that both daemons still run
@@ -43,15 +43,17 @@ agent library `agent/rpcs_mapc` adds two RPCs:
 
 ## Images
 
-    harness/make-src.sh <ieee1905-clone> <map-controller-clone> <src>
+    harness/make-src.sh <ieee1905-clone> <map-controller-clone> <libdpp-clone> <src>
     harness/build-lab.sh <src>/up/ieee1905 <src>/fixed/ieee1905 \
-        <src>/up/map-controller <src>/fixed/map-controller
+        <src>/up/map-controller <src>/fixed/map-controller <src>/libdpp
 
 make-src.sh exports upstream `devel` (ieee1905 5e4fbc5, map-controller
-3b9b1f5) and the same commits with every fix branch merged. build-lab.sh
-builds four images `aob-mapc-ts:{vuln,fixed}-{asan,plain}` from the builder
-stage of the CI Dockerfile of map-controller (`MAPC_TS_BUILDER`, default
-`aob-mapc-builder:22.04`).
+3b9b1f5, libdpp c59e005) and the ieee1905 and map-controller commits with
+every fix branch merged. build-lab.sh builds four images
+`aob-mapc-ts:{vuln,fixed}-{asan,plain}` from the builder stage of the CI
+Dockerfile of map-controller (`MAPC_TS_BUILDER`, default
+`aob-mapc-builder:22.04`), with the feature flags of the CI (D-15).
+`MAPC_TS_ONLY=vuln` or `fixed` builds the images of one build only.
 
 ## Run
 

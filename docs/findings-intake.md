@@ -19,6 +19,11 @@ defects from known ones. None of them touches the code of F-1..F-7.
 | F-6 | A last fragment with no first fragment: the queue refuses and frees it, then i1905 defragments it | ieee1905 `i1905.c` | CWE-416 | aob/lone-last-fragment | ieee1905/lone_last_fragment | FAILED (ASan UAF in ieee1905d) | PASSED |
 | F-8 | ieee1905 has no CMDU validator for the Beacon Metrics Response, the Operating Channel Report, the Associated STA Link Metrics Response and the Association Status Notification, and their policies set no TLV length. The handlers walk each TLV by the counts it declares | map-controller `cntlr_map.c` | CWE-125 | aob/report-tlv-bounds | cmdu/report_walks | FAILED (ASan READ) | PASSED |
 | F-9 | handle_hld_message() takes the data length of a Higher Layer Data TLV as its length minus 1, and the policy sets no minimum length. An empty TLV gives -1, and btostr() of libeasy compares it with a size_t counter, so it writes past a heap buffer of 126 bytes | map-controller `cntlr_map.c`, libeasy `utils.c` | CWE-191, CWE-787 | aob/hld-empty-tlv | cmdu/hld_empty | FAILED (ASan WRITE) | PASSED |
+| F-10 | add_scanres_element() frees a scan result on a bad neighbour and leaves num_scanresult of the radio as it was. After 4 such Channel Scan Reports the count reaches its limit with an empty list, and the next report frees the head of the empty list | map-controller `scan.c` | CWE-763 | aob/scan-result-count | cmdu/scan_report_count | FAILED (ASan SEGV) | PASSED |
+| F-11 | With CONTROLLER_SYNC_DYNAMIC_CNTLR_CONFIG (CI flag), build_sync_config_response() walks the M1 of a Higher Layer Data CMDU of protocol 0xac by the declared attribute lengths. A Public Key attribute that declares 65535 bytes makes the DH computation read past the CMDU | ieee1905 `extensions/map/cntlrsync.c` | CWE-125 | ieee1905 aob/sync-m1-attr-len | cmdu/sync_m1 | FAILED (ASan SEGV) | PASSED |
+| F-12 | With USE_LIBDPP (CI flag), handle_dpp_chirp_notification() skips a chirp without an enrollee MAC or a valid hash and does not move to the next chirp. One chirp with its flags at 0 makes the controller loop forever | map-controller `cntlr_map.c` | CWE-835 | aob/chirp-loop | cmdu/chirp_flags | FAILED (no new agent) | PASSED |
+| F-13 | i1905_recv_1905() does not check that a frame holds the CMDU header. A first fragment without the flags byte gets a data length of 65535, and cmdu_defrag() copies 65535 bytes from the receive buffer of 1518 bytes | ieee1905 `i1905.c` | CWE-191, CWE-125 | ieee1905 aob/short-frame | ieee1905/short_frame | FAILED (ASan READ) | PASSED |
+| F-14 | With CONTROLLER_SYNC_DYNAMIC_CNTLR_CONFIG (CI flag), build_sync_config_response() prints the controller configuration with %s. readfrom_configfile() reads it into a buffer of its exact size with no NUL, so every valid sync config request of a node makes the controller read past that buffer and write the configuration, with the network keys, to its log | ieee1905 `extensions/map/cntlrsync.c` | CWE-125, CWE-532 | ieee1905 aob/sync-config-log | cmdu/sync_m1 (192), cmdu/sync_m1_stock | FAILED (ASan READ; key in the log) | PASSED |
 | F-7 | The IPv4 and IPv6 TLV walks trust the counts of interfaces and addresses | ieee1905 `i1905_dm.c`, `topology.c` | CWE-125 | aob/ip-tlv-bounds | ieee1905/hlr_ip | FAILED (ASan READ in ieee1905d) | PASSED |
 
 The vuln and fixed columns come from the full suite run of 2026-12-21 on
@@ -38,17 +43,50 @@ the same M1 ends the plain build with SIGSEGV (status 139). On the plain build a
 controller with SIGSEGV (status 139) before the stack protector checks its
 canary.
 
+## Observation outside the threat model
+- At start, a controller built with USE_LIBDPP calls dpp_init() of
+  libdpp, which prints its key with ecc_key_print() of libeasy. That
+  function prints the 12-byte point format string of
+  ecc_key_get_point_format(), which has no NUL, with %s. ASan reports a
+  heap-buffer-overflow READ on every start. No 1905 input reaches it.
+  The images suppress this one report (D-15).
+
 ## Variant hunt
+- F-14 came from the control of cmdu/sync_m1: the valid M1 ended the
+  ASan build in fprintf().
+- F-10, F-11, F-12 and F-13 came from the open ideas I-8, I-14, I-10 and
+  I-13 (docs/security-ideas.md). F-11 and F-12 need two flags that
+  gitlab-ci/compile.sh of map-controller sets for EASYMESH_VERSION > 2
+  (CONTROLLER_SYNC_DYNAMIC_CNTLR_CONFIG, USE_LIBDPP), so the images now
+  carry the flags of the CI (D-15).
+- Short TLVs of CMDUs without a validator: an empty BTM Report, Source
+  Info (Tunneled), Unassociated STA Link Metrics or Backhaul STA Radio
+  Capability TLV reaches its handler (the handler logged its entry for
+  the first three), and ASan gives no report: the handler reads the
+  bytes after the TLV inside the CMDU buffer of 1518 bytes. Not a memory
+  fault on this lab, no test.
+- The HE Capabilities loop of handle_ap_caps_report() copies hemcs.len
+  bytes into caps.he[15] of the radio, and the TLV checker allows any
+  length that matches the TLV (by reading). The write stays inside
+  struct wifi_radio_element (the capability fields after he[]), where
+  ASan does not look, so the lab cannot show it. The loop also keeps
+  offset from one HE TLV to the next. Open, no test (Q-5).
+- The HLD of protocol 0xac (F-11) gives a node the whole controller
+  configuration in an M2. The AP-Autoconfiguration M2 gives the network
+  credentials to any 1905 neighbour too, so this follows the trust model
+  of EasyMesh (by reading), and the suite reports no finding for it.
 - F-9 came from a search for `tlv_length(t) - 1` in the handlers: the
   other site is F-4. The other callers of btostr() pass the length of a
   TLV or of the CMDU, which cannot be negative.
 - F-8 came from the reading of every handler of a CMDU without a
   validator in cmduchecker.c. tlv_checker.c holds a checker for each of
-  these TLVs in the table tlv_validators[], and no code calls the table.
-  The fix bounds the walks in the controller instead of calling the
-  table, because some checkers of the table would refuse valid TLVs: the
-  Beacon Metrics checker compares the bytes of the elements with their
-  number. The CAC Completion Report in a Channel Preference Report and
+  these TLVs, and the CMDU validators of cmduchecker.c call the checkers
+  of their own TLVs by name (tlv_validate()), but no validator exists for
+  these four CMDUs, and the table tlv_validators[] itself has no caller.
+  The fix bounds the walks in the controller instead of adding validators,
+  because some checkers would refuse valid TLVs: the Beacon Metrics
+  checker compares the bytes of the elements with their number (by
+  reading). The CAC Completion Report in a Channel Preference Report and
   the Channel Preference TLV of a known radio walk the same way, and the
   lab script did not make them read past the buffer (255 radios or op
   classes declared, one held): not reproduced, no test yet.

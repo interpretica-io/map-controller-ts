@@ -35,6 +35,7 @@ static const manifest_entry manifest[] = {
     { "/usr/sbin/ieee1905d", true },
     { "/usr/sbin/mapcontroller", true },
     { "/usr/lib/libieee1905.so", false },
+    { "/usr/lib/libdpp.so", false },
     { "/usr/lib/ieee1905/map.so", false },
     { "/usr/lib/ieee1905/topology.so", false },
     { "/etc/config/ieee1905", false },

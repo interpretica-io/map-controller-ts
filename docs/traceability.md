@@ -13,6 +13,11 @@
 | REQ-IP-1 | ieee1905/hlr_ip |
 | REQ-WALK-1 | cmdu/report_walks |
 | REQ-HLD-1 | cmdu/hld_empty, cmdu/hld_empty_stock |
+| REQ-SCANRES-1 | cmdu/scan_report_count |
+| REQ-SYNC-1 | cmdu/sync_m1 |
+| REQ-CHIRP-1 | cmdu/chirp_flags |
+| REQ-FRAME-1 | ieee1905/short_frame |
+| REQ-SYNC-2 | cmdu/sync_m1, cmdu/sync_m1_stock |
 | REQ-AV-1 | every test of wsc, validate, cmdu, ieee1905, deployment/smoke |
 | REQ-DEP-1 | deployment/dut_up, deployment/smoke |
 | REQ-DEP-2 | deployment/install_manifest |
@@ -29,5 +34,10 @@
 | cmdu/scan_caps | F-5 | map-controller aob/scan-caps-bounds |
 | cmdu/report_walks | F-8 | map-controller aob/report-tlv-bounds |
 | cmdu/hld_empty* | F-9 | map-controller aob/hld-empty-tlv |
+| cmdu/scan_report_count | F-10 | map-controller aob/scan-result-count |
+| cmdu/sync_m1 | F-11 | ieee1905 aob/sync-m1-attr-len |
+| cmdu/sync_m1_stock | F-14 | ieee1905 aob/sync-config-log |
+| cmdu/chirp_flags | F-12 | map-controller aob/chirp-loop |
+| ieee1905/short_frame | F-13 | ieee1905 aob/short-frame |
 | ieee1905/lone_last_fragment | F-6 | ieee1905 aob/lone-last-fragment |
 | ieee1905/hlr_ip | F-7 | ieee1905 aob/ip-tlv-bounds |

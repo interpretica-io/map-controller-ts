@@ -85,6 +85,21 @@ def expect(group, test, a):
         if a['san'] != 'asan':
             return ['mapcontroller ended with status 139']
         return [C + 'AddressSanitizer heap-buffer-overflow WRITE in btostr']
+    if test == 'scan_report_count' and a['bw_len'] != '2':
+        return [C + 'AddressSanitizer SEGV in cntlr_radio_clean_scanlist_el']
+    if test == 'chirp_flags' and a['chirp'] != 'mac_hash':
+        return ['the DUT stops serving: no node for a new agent']
+    if test == 'sync_m1' and a['pub_len'] != '192':
+        return [C + 'AddressSanitizer SEGV in BN_bin2bn']
+    if test == 'sync_m1_stock':
+        return ['the controller wrote a network key of its configuration '
+                'to its log']
+    if test == 'sync_m1':
+        return [C + 'AddressSanitizer heap-buffer-overflow READ in '
+                'build_sync_config_response']
+    if test == 'short_frame' and a['first'] == 'short':
+        return [D + 'AddressSanitizer heap-buffer-overflow READ in '
+                'cmdu_defrag']
     if test == 'lone_last_fragment' and a['fid'] != '0':
         return [D + 'AddressSanitizer heap-use-after-free READ in '
                 'cmdu_defrag']

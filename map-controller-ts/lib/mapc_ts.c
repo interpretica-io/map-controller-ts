@@ -36,11 +36,13 @@
 /*
  * Sanitizer settings of the DUT processes (decision D-8): a report ends
  * the process, no leak report at exit (the container is removed under
- * it), UBSan reports go on with a stack.
+ * it), UBSan reports go on with a stack. The suppression file of the
+ * image holds one entry for a read of libeasy at the start of the
+ * controller (decision D-15).
  */
 static const char *san_env[] = {
     "ASAN_OPTIONS=detect_leaks=0:abort_on_error=0:handle_segv=1:"
-    "print_cmdline=1",
+    "print_cmdline=1:suppressions=/etc/map-controller-ts/asan.supp",
     "UBSAN_OPTIONS=print_stacktrace=1",
 };
 
@@ -66,6 +68,7 @@ static const char *ctrl_re[MAPC_TS_L_NUM] = {
                           "wsc msg)",
     [MAPC_TS_L_CCAP_SHORT] = "(client capability report too short)",
     [MAPC_TS_L_HLD_SHORT] = "(higher layer data TLV without protocol)",
+    [MAPC_TS_L_KEY_LOG] = "(option key ')",
 };
 
 static const char *daemon_re[MAPC_TS_L_NUM] = {
@@ -77,6 +80,8 @@ static const char *daemon_re[MAPC_TS_L_NUM] = {
     [MAPC_TS_L_SUBSCRIBED] = "'(mapcontroller)' subscribed",
     [MAPC_TS_L_HLR] = "(i1905_handle_higherlayer_response) src",
     [MAPC_TS_L_FRAG_MISS] = "(First fragment missing) for mid",
+    [MAPC_TS_L_DEFRAG] = "(cmdu_defrag)\\(\\) Enter",
+    [MAPC_TS_L_SHORT_DROP] = "(Drop short 1905 frame)",
 };
 
 static const char *ubusd_re[MAPC_TS_L_NUM] = {
@@ -541,7 +546,7 @@ mapc_ts_outcome_top_frame(const mapc_ts_outcome *out, char *buf, size_t size)
     static const char *skip[] = { "mem", "str", "__", "malloc", "free",
                                   "calloc", "realloc", "buf_get_",
                                   "buf_put_", "tlv_length", "hwaddr_",
-                                  NULL };
+                                  "printf_common", NULL };
     const char *p = out->frames.ptr;
 
     snprintf(buf, size, "an unknown function");

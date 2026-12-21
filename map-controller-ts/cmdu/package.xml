@@ -3,7 +3,7 @@
     <description>CMDUs of an agent</description>
     <!-- @page mapc-cmdu CMDUs of an agent
           @objective Counts and lengths in the CMDUs an agent sends after its Search.
-          @par Requirements: REQ-PARSE-1, REQ-CCAP-1, REQ-SCAN-1, REQ-WALK-1, REQ-HLD-1, REQ-AV-1
+          @par Requirements: REQ-PARSE-1, REQ-CCAP-1, REQ-SCAN-1, REQ-WALK-1, REQ-HLD-1, REQ-SCANRES-1, REQ-CHIRP-1, REQ-SYNC-1, REQ-SYNC-2, REQ-AV-1
     -->
     <author mailto="maxim.menshikov@interpretica.io" />
     <session track_conf="silent">
@@ -129,6 +129,70 @@
             <arg name="len">
                 <value>3</value>
                 <value>0</value>
+            </arg>
+        </run>
+        <run name="scan_report_count">
+            <script name="scan_report_count">
+                <objective>Send 6 Channel Scan Reports whose neighbour has a bandwidth string of 2 or 7 bytes. @par Requirements: REQ-SCANRES-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="bw_len">
+                <value>2</value>
+                <value>7</value>
+            </arg>
+        </run>
+        <run name="chirp_flags">
+            <script name="chirp_flags">
+                <objective>Send a DPP Chirp Notification whose chirp has a MAC address and a valid hash, neither, or a MAC address only. @par Requirements: REQ-CHIRP-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="chirp">
+                <value>mac_hash</value>
+                <value>none</value>
+                <value>mac_only</value>
+            </arg>
+        </run>
+        <run name="sync_m1">
+            <script name="sync_m1">
+                <objective>Send a sync config M1 whose Public Key attribute declares 192 bytes and holds them, or declares 65535 bytes and holds 8. @par Requirements: REQ-SYNC-1, REQ-SYNC-2, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="pub_len">
+                <value>192</value>
+                <value>65535</value>
+            </arg>
+        </run>
+        <run name="sync_m1_stock">
+            <script name="sync_m1">
+                <objective>Send the valid sync config M1 to the build without sanitizers. @par Requirements: REQ-SYNC-2, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+            </arg>
+            <arg name="pub_len">
+                <value>192</value>
             </arg>
         </run>
     </session>

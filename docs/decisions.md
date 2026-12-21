@@ -61,7 +61,8 @@ name the function on a crash.
 
 ## D-11 Builds
 Four images, `aob-mapc-ts:<build>-<san>`: upstream and fixed, each with the
-flags of the CI (plain) and with ASan and UBSan. harness/make-src.sh makes
+flags of the CI (plain) and with ASan and UBSan. D-15 lists the feature
+flags of the CI that the images carry. harness/make-src.sh makes
 the source trees from the clones (the fixed tree merges every aob/* branch),
 harness/build-lab.sh builds the images from the builder stage of the CI
 Dockerfile. FORTIFY is off in the ASan builds: utils/debug.c of
@@ -90,3 +91,22 @@ ended: AddressSanitizer <kind> <READ|WRITE> in <function>`, `<process>
 ended: glibc <message>` or `<process> ended with status N`. The function is
 the first frame of the ASan report outside the sanitizer and libc. No
 address, no PID and no time is in a verdict, so TRC matches it on every run.
+
+## D-15 The images carry the feature flags of the CI
+gitlab-ci/compile.sh of map-controller builds it with
+CONTROLLER_SYNC_DYNAMIC_CNTLR_CONFIG and, for EASYMESH_VERSION > 2, with
+USE_LIBDPP, and gitlab-ci/install-dependencies.sh builds ieee1905 with
+DYNAMIC_CNTLR_SYNC_CONFIG and installs libdpp. The first images had none
+of these flags, so two code paths that a 1905 neighbour reaches on such a
+build were out of the suite (F-11, F-12). All four images now build
+libdpp (devel c59e005) and the three programs with these flags.
+With USE_LIBDPP the controller calls ecc_key_print() of libeasy at start,
+and ASan reports a read past a string with no NUL there on every start
+(findings-intake.md, observation). Options: no ASan for the controller
+(loses every finding of the controller), check_printf=0 (loses the
+printf checks, and with them F-9), or one suppression of the interceptor
+reports whose stack holds ecc_key_print. The images use the suppression
+file /etc/map-controller-ts/asan.supp with the one line
+`interceptor_via_fun:ecc_key_print`, and lib/mapc_ts.c passes it in
+ASAN_OPTIONS. cmdu/hld_empty (a printf interceptor report) checks that
+the other printf reports still come.

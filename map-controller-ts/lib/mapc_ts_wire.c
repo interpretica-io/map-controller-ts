@@ -385,6 +385,136 @@ mapc_ts_client_cap_rpt(mapc_ts_frames *fr, const uint8_t dst[6],
     te_dbuf_free(&v);
 }
 
+#define MT_CHANNEL_SCAN_RPT  0x801c
+#define MT_CHIRP             0x802f
+#define TLV_CHANNEL_SCAN_RES 0xa7
+#define TLV_TIMESTAMP        0xa8
+#define TLV_DPP_CHIRP        0xd3
+
+void
+mapc_ts_short_head(mapc_ts_frames *fr, const uint8_t dst[6],
+                   const uint8_t src[6], uint16_t mtype, uint16_t mid)
+{
+    te_dbuf f = TE_DBUF_INIT(0);
+
+    te_dbuf_append(&f, dst, 6);
+    te_dbuf_append(&f, src, 6);
+    put16(&f, ETHERTYPE_1905);
+    put8(&f, 0);                /* message version */
+    put8(&f, 0);                /* reserved */
+    put16(&f, mtype);
+    put16(&f, mid);
+    put8(&f, 0);                /* fragment id, then no flags byte */
+    frames_add(fr, f.ptr, f.len);
+    te_dbuf_free(&f);
+}
+
+void
+mapc_ts_oper_channel(mapc_ts_frames *fr, const uint8_t dst[6],
+                     const uint8_t peer[6], const uint8_t radio[6],
+                     uint16_t mid)
+{
+    te_dbuf t = TE_DBUF_INIT(0);
+    te_dbuf v = TE_DBUF_INIT(0);
+
+    /* radio, 1 op class: 81 channel 6, txpower 20 */
+    te_dbuf_append(&v, radio, 6);
+    put8(&v, 1);
+    put8(&v, 81);
+    put8(&v, 6);
+    put8(&v, 20);
+    mapc_ts_tlv(&t, 0x8f, v.ptr, v.len);
+    cmdu_end(fr, dst, peer, 0x8008, mid, false, &t);
+    te_dbuf_free(&v);
+}
+
+void
+mapc_ts_scan_report(mapc_ts_frames *fr, const uint8_t dst[6],
+                    const uint8_t peer[6], const uint8_t radio[6],
+                    const char *tsp, unsigned int bw_len, uint16_t mid)
+{
+    static const uint8_t nbr_bssid[6] = { 0x02, 0, 0, 0, 0x01, 0x01 };
+    te_dbuf  t = TE_DBUF_INIT(0);
+    te_dbuf  v = TE_DBUF_INIT(0);
+    te_dbuf  ts = TE_DBUF_INIT(0);
+    size_t   tsp_len = strlen(tsp);
+    unsigned int i;
+
+    put8(&ts, tsp_len);
+    te_dbuf_append(&ts, tsp, tsp_len);
+    mapc_ts_tlv(&t, TLV_TIMESTAMP, ts.ptr, ts.len);
+
+    /* radio, op class 81, channel 6, status success */
+    te_dbuf_append(&v, radio, 6);
+    put8(&v, 81);
+    put8(&v, 6);
+    put8(&v, 0);
+    te_dbuf_append(&v, ts.ptr, ts.len);
+    put8(&v, 0x10);             /* utilization */
+    put8(&v, 0x20);             /* noise */
+    put16(&v, 1);               /* one neighbour */
+    te_dbuf_append(&v, nbr_bssid, 6);
+    put8(&v, 2);
+    te_dbuf_append(&v, "ab", 2);
+    put8(&v, 0x50);             /* RCPI */
+    put8(&v, bw_len);
+    for (i = 0; i < bw_len; i++)
+        put8(&v, i == 0 ? '2' : '0');
+    put8(&v, 0);                /* no BSS Load element */
+    put16(&v, 0);               /* total scan duration */
+    put16(&v, 100);
+    put8(&v, 0);                /* scan type */
+    mapc_ts_tlv(&t, TLV_CHANNEL_SCAN_RES, v.ptr, v.len);
+    cmdu_end(fr, dst, peer, MT_CHANNEL_SCAN_RPT, mid, false, &t);
+    te_dbuf_free(&ts);
+    te_dbuf_free(&v);
+}
+
+void
+mapc_ts_chirp(mapc_ts_frames *fr, const uint8_t dst[6],
+              const uint8_t peer[6], uint8_t flags, uint16_t mid)
+{
+    static const uint8_t enrollee[6] = { 0x02, 0xaa, 0xbb, 0, 0, 0x99 };
+    te_dbuf t = TE_DBUF_INIT(0);
+    te_dbuf v = TE_DBUF_INIT(0);
+
+    put8(&v, flags);
+    if (flags & 0x80)
+        te_dbuf_append(&v, enrollee, 6);
+    /* hash of 2 bytes */
+    put8(&v, 2);
+    put8(&v, 0x11);
+    put8(&v, 0x22);
+    mapc_ts_tlv(&t, TLV_DPP_CHIRP, v.ptr, v.len);
+    cmdu_end(fr, dst, peer, MT_CHIRP, mid, false, &t);
+    te_dbuf_free(&v);
+}
+
+void
+mapc_ts_sync_m1(mapc_ts_frames *fr, const uint8_t dst[6],
+                const uint8_t peer[6], unsigned int pub_len,
+                unsigned int pub_held, uint16_t mid)
+{
+    te_dbuf t = TE_DBUF_INIT(0);
+    te_dbuf v = TE_DBUF_INIT(0);
+    unsigned int i;
+
+    put8(&v, 0xac);             /* protocol: dynamic controller sync */
+    put16(&v, 0x1020);          /* MAC Address */
+    put16(&v, 6);
+    te_dbuf_append(&v, peer, 6);
+    put16(&v, 0x101a);          /* Enrollee Nonce */
+    put16(&v, 16);
+    for (i = 0; i < 16; i++)
+        put8(&v, i);
+    put16(&v, 0x1032);          /* Public Key */
+    put16(&v, pub_len);
+    put_n(&v, 0x05, pub_held);
+    mapc_ts_tlv(&t, 0xa0, v.ptr, v.len);
+    cmdu_end(fr, dst, peer, 0x8018, mid, false, &t);
+    te_dbuf_free(&v);
+}
+
 #define MT_HLD               0x8018
 #define TLV_HLD              0xa0
 

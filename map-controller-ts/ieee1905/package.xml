@@ -3,7 +3,7 @@
     <description>1905 frames to ieee1905d</description>
     <!-- @page mapc-ieee1905 1905 frames to ieee1905d
           @objective Fragments and TLV walks of the 1905 daemon.
-          @par Requirements: REQ-FRAG-1, REQ-IP-1, REQ-AV-1
+          @par Requirements: REQ-FRAG-1, REQ-IP-1, REQ-FRAME-1, REQ-AV-1
     -->
     <author mailto="maxim.menshikov@interpretica.io" />
     <session track_conf="silent">
@@ -39,6 +39,22 @@
                 <value>valid</value>
                 <value>ipv4_255</value>
                 <value>ipv6_255</value>
+            </arg>
+        </run>
+        <run name="short_frame">
+            <script name="short_frame">
+                <objective>Send a Topology Query in two fragments whose first fragment holds the full CMDU header or stops before the flags byte. @par Requirements: REQ-FRAME-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="first">
+                <value>full</value>
+                <value>short</value>
             </arg>
         </run>
     </session>

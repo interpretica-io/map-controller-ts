@@ -238,6 +238,38 @@
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="len">3</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="len">0</arg><notes /></iter>
           </test>
+          <test name="scan_report_count" type="script">
+            <objective>Send 6 Channel Scan Reports whose neighbour has a bandwidth string of 2 or 7 bytes</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="bw_len">2</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="bw_len">7</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer SEGV in cntlr_radio_clean_scanlist_el</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="bw_len">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="bw_len">7</arg><notes /></iter>
+          </test>
+          <test name="chirp_flags" type="script">
+            <objective>Send a DPP Chirp Notification whose chirp has a MAC address and a valid hash, neither, or a MAC address only</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chirp">mac_hash</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chirp">none</arg><notes /><results><result value="FAILED"><verdict>the DUT stops serving: no node for a new agent</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chirp">mac_only</arg><notes /><results><result value="FAILED"><verdict>the DUT stops serving: no node for a new agent</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chirp">mac_hash</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chirp">none</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chirp">mac_only</arg><notes /></iter>
+          </test>
+          <test name="sync_m1" type="script">
+            <objective>Send a sync config M1 whose Public Key attribute declares 192 bytes and holds them, or declares 65535 bytes and holds 8</objective>
+            <notes />
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="pub_len">192</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer heap-buffer-overflow READ in build_sync_config_response</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="pub_len">65535</arg><notes /><results><result value="FAILED"><verdict>mapcontroller ended: AddressSanitizer SEGV in BN_bin2bn</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="pub_len">192</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="pub_len">65535</arg><notes /></iter>
+          </test>
+          <test name="sync_m1_stock" type="script">
+            <objective>Send the valid sync config M1 to the build without sanitizers</objective>
+            <notes />
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="pub_len">192</arg><notes /><results><result value="FAILED"><verdict>the controller wrote a network key of its configuration to its log</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="pub_len">192</arg><notes /></iter>
+          </test>
         </iter>
       </test>
       <test name="ieee1905" type="package">
@@ -264,6 +296,14 @@
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">valid</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">ipv4_255</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="shape">ipv6_255</arg><notes /></iter>
+          </test>
+          <test name="short_frame" type="script">
+            <objective>Send a Topology Query in two fragments whose first fragment holds the full CMDU header or stops before the flags byte</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="first">full</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="first">short</arg><notes /><results><result value="FAILED"><verdict>ieee1905d ended: AddressSanitizer heap-buffer-overflow READ in cmdu_defrag</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="first">full</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="first">short</arg><notes /></iter>
           </test>
         </iter>
       </test>
