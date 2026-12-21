@@ -69,6 +69,8 @@ static const char *ctrl_re[MAPC_TS_L_NUM] = {
     [MAPC_TS_L_CCAP_SHORT] = "(client capability report too short)",
     [MAPC_TS_L_HLD_SHORT] = "(higher layer data TLV without protocol)",
     [MAPC_TS_L_KEY_LOG] = "(option key ')",
+    [MAPC_TS_L_PREF_DUMP] = ">>> ([0-9a-f:]{17}) dev_pref_opclass",
+    [MAPC_TS_L_CAC_DONE] = "new cac completion radio ([0-9a-f:]{17})",
 };
 
 static const char *daemon_re[MAPC_TS_L_NUM] = {

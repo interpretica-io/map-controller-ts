@@ -81,6 +81,9 @@ def expect(group, test, a):
             'assoc_status': 'mactable_lookup',
         }[a['report']]
         return [C + 'AddressSanitizer heap-buffer-overflow READ in ' + func]
+    if test == 'pref_walks' and a['count'] != '1':
+        return [C + 'AddressSanitizer heap-buffer-overflow READ in '
+                'handle_channel_pref_report']
     if test in ('hld_empty', 'hld_empty_stock') and a['len'] == '0':
         if a['san'] != 'asan':
             return ['mapcontroller ended with status 139']

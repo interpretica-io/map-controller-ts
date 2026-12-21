@@ -21,7 +21,7 @@
 | T-5 | EP1 | num_opclass of the scan capabilities indexes a fixed array (T, D) | CWE-121 | A1, A3 | none | cmdu/scan_caps (F-5) |
 | T-6 | EP1 | A last fragment with no first fragment is used after the queue freed it (T, D) | CWE-416 | A2, A3 | cmdufrag queue | ieee1905/lone_last_fragment (F-6) |
 | T-7 | EP1 | Address counts of the IPv4 and IPv6 TLVs walk past the TLV (I, D) | CWE-125 | A2 | none | ieee1905/hlr_ip (F-7) |
-| T-9 | EP1 | Counts of agent reports without a CMDU validator walk past the TLV (I, D) | CWE-125 | A1 | none | cmdu/report_walks (F-8) |
+| T-9 | EP1 | Counts of agent reports without a CMDU validator walk past the TLV (I, D) | CWE-125 | A1 | none | cmdu/report_walks (F-8), cmdu/pref_walks (F-19) |
 | T-10 | EP1 | An empty Higher Layer Data TLV makes a length of -1 that a hex dump writes past its heap buffer (T, D) | CWE-787 | A1, A3 | none | cmdu/hld_empty (F-9) |
 | T-11 | EP1 | A refused scan result leaves a count that frees the head of an empty list (T, D) | CWE-763 | A1 | none | cmdu/scan_report_count (F-10) |
 | T-12 | EP1 | A sync config M1 with an attribute longer than the M1 (I, D) | CWE-125 | A1 | none | cmdu/sync_m1 (F-11) |

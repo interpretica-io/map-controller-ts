@@ -215,7 +215,7 @@
         </run>
         <run name="short_tlvs">
             <script name="short_tlvs">
-                <objective>Send a BTM Report, a Tunneled message, an Unassociated STA Link Metrics Response, or a Channel Preference Report with a CAC Completion Report or a Channel Preference TLV, whose TLV is full or short. @par Requirements: REQ-SHORT-1, REQ-AV-1 @md</objective>
+                <objective>Send a BTM Report, a Tunneled message or an Unassociated STA Link Metrics Response whose TLV is full or short. @par Requirements: REQ-SHORT-1, REQ-AV-1 @md</objective>
             </script>
             <arg name="build">
                 <value>vuln</value>
@@ -228,12 +228,30 @@
                 <value>btm</value>
                 <value>tunneled</value>
                 <value>unassoc</value>
-                <value>cac_done</value>
-                <value>chan_pref</value>
             </arg>
             <arg name="shape">
                 <value>full</value>
                 <value>short</value>
+            </arg>
+        </run>
+        <run name="pref_walks">
+            <script name="pref_walks">
+                <objective>Send a Channel Preference Report whose Channel Preference or CAC Completion Report TLV holds one entry and declares 1 or 255. @par Requirements: REQ-WALK-2, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="report">
+                <value>chan_pref</value>
+                <value>cac_done</value>
+            </arg>
+            <arg name="count">
+                <value>1</value>
+                <value>255</value>
             </arg>
         </run>
         <run name="encap_dpp">

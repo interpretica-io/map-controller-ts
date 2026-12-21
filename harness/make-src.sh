@@ -29,7 +29,7 @@ DPP_BASE=c59e005
 I1905_BASE=5e4fbc5
 MAPC_BASE=3b9b1f5
 I1905_FIX=${I1905_FIX-"aob/wsc-attr-size aob/parse-tlvs-maxnum aob/validate-missing-tlv aob/lone-last-fragment aob/ip-tlv-bounds aob/short-frame aob/sync-m1-attr-len aob/sync-config-log aob/bridge-tuples aob/frag-queue-limit"}
-MAPC_FIX=${MAPC_FIX-"aob/wsc-attr-size aob/client-cap-len aob/scan-caps-bounds aob/report-tlv-bounds aob/hld-empty-tlv aob/scan-result-count aob/chirp-loop aob/he-caps-len"}
+MAPC_FIX=${MAPC_FIX-"aob/wsc-attr-size aob/client-cap-len aob/scan-caps-bounds aob/report-tlv-bounds aob/hld-empty-tlv aob/scan-result-count aob/chirp-loop aob/he-caps-len aob/chan-pref-bounds"}
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 rm -rf "$OUT/up" "$OUT/fixed" "$OUT/libdpp"

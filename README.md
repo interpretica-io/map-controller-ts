@@ -8,7 +8,7 @@ of it, as an IOPSYS gateway runs them: ubusd, ieee1905d with its map and
 topology extensions on the LAN interface, then mapcontroller over ubus.
 The attacker is a LAN neighbour that sends raw 1905 frames.
 
-The suite reproduces eighteen defects (docs/findings-intake.md) on the
+The suite reproduces nineteen defects (docs/findings-intake.md) on the
 upstream `devel` branches and checks their fixes on the branches `aob/*`
 of [interpretica-io/ieee1905](https://github.com/interpretica-io/ieee1905)
 and [interpretica-io/map-controller](https://github.com/interpretica-io/map-controller).
@@ -21,7 +21,7 @@ and [interpretica-io/map-controller](https://github.com/interpretica-io/map-cont
 | deployment | the image of each build, the DUT coming up as the init scripts start it, onboarding of a new agent |
 | wsc | WSC M1 attributes longer than the buffer of the controller (F-1) |
 | validate | CMDUs without a TLV that the profile of their sender requires (F-2) |
-| cmdu | more than 128 TLVs of one type (F-3), a short Client Capability Report (F-4), scan capabilities past the radio record (F-5), agent reports with counts past their TLV (F-8), an empty Higher Layer Data TLV (F-9), a scan result count past the list (F-10), a sync config M1 attribute past the M1 (F-11), a DPP chirp loop (F-12), network keys in the log of a sync config answer (F-14), AP HE capabilities past caps.he and past the CMDU (F-15, F-16) |
+| cmdu | more than 128 TLVs of one type (F-3), a short Client Capability Report (F-4), scan capabilities past the radio record (F-5), agent reports with counts past their TLV (F-8, F-19), an empty Higher Layer Data TLV (F-9), a scan result count past the list (F-10), a sync config M1 attribute past the M1 (F-11), a DPP chirp loop (F-12), network keys in the log of a sync config answer (F-14), AP HE capabilities past caps.he and past the CMDU (F-15, F-16) |
 | ieee1905 | a last fragment with no first fragment (F-6), IPv4 and IPv6 TLVs with counts past the TLV (F-7), a frame shorter than the CMDU header (F-13), bridge tuples read at the wrong offset (F-17), no limit on pending fragments (F-18) |
 
 Each test checks that the DUT reached the code under test (a trace line of

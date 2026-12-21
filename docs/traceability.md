@@ -22,6 +22,7 @@
 | REQ-BRIDGE-1 | ieee1905/bridge_tuples |
 | REQ-FRAGMEM-1 | ieee1905/frag_flood |
 | REQ-SHORT-1 | cmdu/short_tlvs |
+| REQ-WALK-2 | cmdu/pref_walks |
 | REQ-DPP-1 | cmdu/encap_dpp |
 | REQ-AV-1 | every test of wsc, validate, cmdu, ieee1905, deployment/smoke |
 | REQ-DEP-1 | deployment/dut_up, deployment/smoke |
@@ -44,7 +45,8 @@
 | cmdu/he_caps | F-15, F-16 | map-controller aob/he-caps-len |
 | ieee1905/bridge_tuples | F-17 | ieee1905 aob/bridge-tuples |
 | ieee1905/frag_flood | F-18 | ieee1905 aob/frag-queue-limit |
-| cmdu/short_tlvs | I-17, I-19 (not triggered) | none |
+| cmdu/short_tlvs | I-19 (not triggered) | none |
+| cmdu/pref_walks | F-19 | map-controller aob/chan-pref-bounds |
 | cmdu/encap_dpp | I-10 (not triggered) | none |
 | cmdu/sync_m1_stock | F-14 | ieee1905 aob/sync-config-log |
 | cmdu/chirp_flags | F-12 | map-controller aob/chirp-loop |

@@ -3,20 +3,18 @@
 /** @file
  * @brief Short TLVs of agent CMDUs that ieee1905 does not check
  *
- * ieee1905 has no validator for the CMDUs below, and their handlers read
- * the TLVs with fixed offsets or with counts from the TLV (security-ideas
- * I-17, I-19). On the lab these reads stayed inside the CMDU buffer, which
- * the controller allocates 128 bytes longer than the TLVs. The test keeps
- * that result: it makes a node and a radio for a new agent and sends the
- * CMDU of @p report with its TLV of shape @p shape:
+ * ieee1905 has no validator for the CMDUs below, and tlv_minsize() is 0
+ * for every Multi-AP TLV, so an empty TLV reaches its handler. The
+ * handlers read the TLVs with fixed offsets (security-ideas I-19). On the
+ * lab these reads stayed inside the CMDU buffer, which the controller
+ * allocates 128 bytes longer than the TLVs. The test keeps that result:
+ * it makes a node and a radio for a new agent and sends the CMDU of
+ * @p report with its TLV of shape @p shape:
  * - btm: Client Steering BTM Report, Steering BTM Report TLV;
  * - tunneled: Tunneled, Source Info TLV;
  * - unassoc: Unassociated STA Link Metrics Response, its TLV;
- * - cac_done: Channel Preference Report, CAC Completion Report TLV;
- * - chan_pref: Channel Preference Report, Channel Preference TLV of the
- *   radio;
- * and @p shape full (control) or short (empty, or a count of 255 with one
- * entry for cac_done and chan_pref).
+ * and @p shape full (control) or short (empty).
+ * cmdu/pref_walks covers the walks of the Channel Preference Report.
  *
  * The controller must not read past the CMDU, stay up and still serve a
  * new agent. Target reached (D-10): the handler of the CMDU logged its
@@ -32,8 +30,6 @@
 #define TLV_EOM             0x00
 #define TLV_BTM_REPORT      0x9c
 #define TLV_UNASSOC_RESP    0x98
-#define TLV_CHAN_PREF       0x8b
-#define TLV_CAC_DONE        0xaf
 #define TLV_TUNNEL_SRC      0xc0
 #define TLV_TUNNEL_TYPE     0xc1
 #define TLV_TUNNELED        0xc2
@@ -111,26 +107,6 @@ main(int argc, char **argv)
         mapc_ts_tlv(&t, TLV_UNASSOC_RESP, "\x51\x00", full ? 2 : 0);
         mtype = 0x8010;
         handler = "handle_unassoc_sta_link_metrics_response";
-    }
-    else if (strcmp(report, "cac_done") == 0)
-    {
-        /* radios, then radio, op class 115, channel 36, status, no pairs */
-        te_dbuf_append(&v, full ? "\x01" : "\xff", 1);
-        te_dbuf_append(&v, radio, 6);
-        te_dbuf_append(&v, "\x73\x24\x00\x00", 4);
-        mapc_ts_tlv(&t, TLV_CAC_DONE, v.ptr, v.len);
-        mtype = 0x8005;
-        handler = "handle_channel_pref_report";
-    }
-    else if (strcmp(report, "chan_pref") == 0)
-    {
-        /* radio, op classes, then op class 81, no channel, preference */
-        te_dbuf_append(&v, radio, 6);
-        te_dbuf_append(&v, full ? "\x01" : "\xff", 1);
-        te_dbuf_append(&v, "\x51\x00\xf0", 3);
-        mapc_ts_tlv(&t, TLV_CHAN_PREF, v.ptr, v.len);
-        mtype = 0x8005;
-        handler = "handle_channel_pref_report";
     }
     else
     {

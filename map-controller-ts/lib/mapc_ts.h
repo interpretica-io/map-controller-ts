@@ -69,6 +69,9 @@ typedef enum mapc_ts_line {
     MAPC_TS_L_CCAP_SHORT,   /**< ctrl: Client Capability Report too short */
     MAPC_TS_L_HLD_SHORT,    /**< ctrl: Higher Layer Data without protocol */
     MAPC_TS_L_KEY_LOG,      /**< ctrl: a network key of its UCI file */
+    MAPC_TS_L_PREF_DUMP,    /**< ctrl: the preferences of a radio after
+                                 a Channel Preference TLV */
+    MAPC_TS_L_CAC_DONE,     /**< ctrl: a CAC completion of a radio */
     MAPC_TS_L_SUBSCRIBED,   /**< daemon: the controller subscribed */
     MAPC_TS_L_HLR,          /**< daemon: a Higher Layer Response handled */
     MAPC_TS_L_FRAG_MISS,    /**< daemon: the first fragment is missing */

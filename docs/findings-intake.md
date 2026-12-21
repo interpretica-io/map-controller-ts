@@ -28,6 +28,7 @@ defects from known ones. None of them touches the code of F-1..F-7.
 | F-16 | The same handler adds the offset of each AP HE Capabilities TLV to the offset of the one before it, so a second TLV makes it read past the CMDU | map-controller `cntlr_map.c` | CWE-125 | map-controller aob/he-caps-len | cmdu/he_caps (two_long) | FAILED (ASan READ) | PASSED |
 | F-17 | The topology extension and the data model of ieee1905d take bridge tuple i at byte 1 + i of the Device Bridging Capability TLV, though a tuple holds a count and that many MAC addresses. The count of the second tuple comes from a MAC address byte, and ieee1905d copies up to 1530 bytes from the received frame | ieee1905 `extensions/topology/topology.c`, `i1905_dm.c` | CWE-125 | ieee1905 aob/bridge-tuples | ieee1905/bridge_tuples (ff) | FAILED (ASan READ) | PASSED |
 | F-18 | ieee1905d keeps every fragment that is not the last one for 3 s in a buffer of about 1.5 KiB, with no limit on the queue, and pending_cnt drifts up. 10000 first fragments made ieee1905d grow by 15.9 MiB on the lab | ieee1905 `cmdufrag.c` | CWE-770 | ieee1905 aob/frag-queue-limit | ieee1905/frag_flood (10000) | FAILED (+15944 KiB) | PASSED (+1720 KiB) |
+| F-19 | ieee1905 has no CMDU validator for the Channel Preference Report, and its policy sets no length for the Channel Preference and CAC Completion Report TLVs. handle_channel_pref_report() walks them with their op class and radio counts and never compares the position with the TLV length | map-controller `cntlr_map.c` | CWE-125 | map-controller aob/chan-pref-bounds | cmdu/pref_walks (255) | FAILED (ASan READ in handle_channel_pref_report) | PASSED |
 | F-7 | The IPv4 and IPv6 TLV walks trust the counts of interfaces and addresses | ieee1905 `i1905_dm.c`, `topology.c` | CWE-125 | aob/ip-tlv-bounds | ieee1905/hlr_ip | FAILED (ASan READ in ieee1905d) | PASSED |
 
 The vuln and fixed columns come from the full suite run of 2026-12-21 on
@@ -58,6 +59,13 @@ canary.
 ## Variant hunt
 - F-15 and F-16 came from Q-5 and idea I-11, F-17 from idea I-11, F-18
   from idea I-12.
+- F-19 came from idea I-17. Its first test (cmdu/short_tlvs) sent no CAC
+  Status Report TLV, which the policy of the CMDU requires, so
+  map_cmdu_validate_parse() refused the CMDU after the handler logged its
+  entry. The trace check took that entry as the target, and the walks
+  never ran. cmdu/pref_walks now waits for a line that the walk itself
+  logs. The CAC Status Report walk of the same handler has the same fault
+  by reading. The suite cannot reach it, because it needs a 5 GHz radio.
 - F-14 came from the control of cmdu/sync_m1: the valid M1 ended the
   ASan build in fprintf().
 - F-10, F-11, F-12 and F-13 came from the open ideas I-8, I-14, I-10 and
@@ -69,8 +77,9 @@ canary.
   Info (Tunneled), Unassociated STA Link Metrics or Backhaul STA Radio
   Capability TLV reaches its handler (the handler logged its entry for
   the first three), and ASan gives no report: the handler reads the
-  bytes after the TLV inside the CMDU buffer of 1518 bytes. Not a memory
-  fault on this lab, no test.
+  bytes after the TLV inside the CMDU buffer, which the controller
+  allocates 128 bytes longer than its TLVs. Not a memory fault on this
+  lab. cmdu/short_tlvs keeps the result for the first three (I-19).
 - The HE Capabilities loop of handle_ap_caps_report() copies hemcs.len
   bytes into caps.he[15] of the radio, and the TLV checker allows any
   length that matches the TLV (by reading). The write stays inside
